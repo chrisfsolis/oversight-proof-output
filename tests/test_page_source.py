@@ -85,8 +85,20 @@ def sources() -> Path:
     return beside if (beside / "verify-core.js").is_file() else page().parent
 
 
+#: A script element's end tag as a browser ends it: any case, and anything up to ">" after the
+#: name ("</script >", "</SCRIPT\t>"). Matching only the literal "</script>" let either form slip
+#: past both helpers below.
+_SCRIPT_END = r"</script\b[^>]*>"
+
+
 def scripts(html: str) -> list[str]:
-    return re.findall(r"<script\b[^>]*>(.*?)</script>", html, re.DOTALL | re.IGNORECASE)
+    return re.findall(r"<script\b[^>]*>(.*?)" + _SCRIPT_END, html, re.DOTALL | re.IGNORECASE)
+
+
+def page_text(html: str) -> str:
+    """The page's words: every script element removed, then every tag, whitespace collapsed."""
+    body = re.sub(r"<script\b.*?" + _SCRIPT_END, "", html, flags=re.DOTALL | re.IGNORECASE)
+    return " ".join(re.sub(r"<[^>]+>", "", body).split())
 
 
 def policy(html: str) -> dict[str, list[str]]:
@@ -192,8 +204,7 @@ class Words(unittest.TestCase):
         ).read_text(encoding="utf-8")
 
     def _text(self) -> str:
-        body = re.sub(r"<script\b.*?</script>", "", self.html, flags=re.DOTALL)
-        return " ".join(re.sub(r"<[^>]+>", "", body).split())
+        return page_text(self.html)
 
     def test_the_page_says_what_it_does_not_do(self) -> None:
         """READS SOURCE. Nothing uploaded; links and timestamps."""
@@ -225,6 +236,22 @@ class Words(unittest.TestCase):
         """READS SOURCE. COUNTER-CASE: two planted claim words."""
         planted = self._text() + " This kit is compliant and certified."
         self.assertEqual(_CLAIMS.findall(planted), ["compliant", "certified"])
+
+
+class ScriptTags(unittest.TestCase):
+    """CALLS CODE. The two helpers that find and remove script elements match an end tag with
+    whitespace before ">" and match the tag in any case. Each test fails on the earlier regexes:
+    ``</script>`` alone missed the first form, and the removal had no ``re.IGNORECASE``."""
+
+    def test_an_end_tag_with_whitespace_before_the_bracket_is_matched(self) -> None:
+        html = '<p>before</p><script id="a">code()</script ><p>after</p>'
+        self.assertEqual(scripts(html), ["code()"])
+        self.assertEqual(page_text(html), "beforeafter")
+
+    def test_an_upper_case_script_element_is_matched(self) -> None:
+        html = "<p>before</p><SCRIPT>code()</SCRIPT><p>after</p>"
+        self.assertEqual(scripts(html), ["code()"])
+        self.assertEqual(page_text(html), "beforeafter")
 
 
 class Licence(unittest.TestCase):
