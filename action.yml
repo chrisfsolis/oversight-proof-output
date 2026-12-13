@@ -1,0 +1,91 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 Oversight Proof LLC
+# Licensed under the Apache License, Version 2.0. See the LICENSE file in this repository.
+#
+# Check an OversightProof evidence kit in a GitHub Actions job, with the verify.py that sits
+# beside this file. The job fails when the kit does not verify.
+#
+# One action is used, actions/setup-python, pinned by full commit SHA, to provide Python 3.13
+# (verify.py is tested on 3.11 to 3.13). On a self-hosted runner with no network, that Python
+# must already be in the runner's tool cache. Nothing else is downloaded, installed or sent:
+# verify.py uses only the standard library and reads the kit folder and nothing else.
+name: Check an OversightProof evidence kit
+description: >-
+  Runs the kit's own verify.py over an evidence kit folder and fails the job when the kit does
+  not verify. Offline: nothing is installed beyond Python, and nothing is sent anywhere.
+author: Oversight Proof LLC
+branding:
+  icon: check-circle
+  color: green
+
+inputs:
+  kit-path:
+    description: The kit folder, the one holding integrity_manifest.json and provenance.json.
+    required: true
+  expect-root:
+    description: >-
+      Optional. The 64-character root hash received separately from the kit (by email, from a
+      contract or a ticket). The kit then verifies only if its root is this one.
+    required: false
+    default: ""
+
+outputs:
+  result:
+    description: >-
+      PASS when verify.py exited 0. FAIL otherwise: the kit did not verify, or verify.py could
+      not use the arguments it was given.
+    value: ${{ steps.verify.outputs.result }}
+  root:
+    description: >-
+      The root verify.py recomputed from the kit's files (its --json recomputed_root), or empty
+      when it could not recompute one.
+    value: ${{ steps.verify.outputs.root }}
+
+runs:
+  using: composite
+  steps:
+    - id: python
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+      with:
+        python-version: "3.13"
+        update-environment: false
+
+    - id: verify
+      shell: bash
+      env:
+        KIT_PATH: ${{ inputs.kit-path }}
+        EXPECT_ROOT: ${{ inputs.expect-root }}
+        PYTHON: ${{ steps.python.outputs.python-path }}
+        VERIFY_PY: ${{ github.action_path }}/verify.py
+      run: |
+        set -u
+        args=("$KIT_PATH")
+        if [ -n "$EXPECT_ROOT" ]; then
+          args+=(--expect-root "$EXPECT_ROOT")
+        fi
+        # The report, as a reader would see it; verify.py's exit code decides the result.
+        status=0
+        "$PYTHON" -I "$VERIFY_PY" "${args[@]}" || status=$?
+        # The same check again, for the recomputed root in verify.py's own --json output. Its
+        # exit code is the one above, so the output is captured first rather than piped: under
+        # the runner's pipefail, a FAIL would otherwise discard the root.
+        report=$("$PYTHON" -I "$VERIFY_PY" "${args[@]}" --json 2>/dev/null) || true
+        root=$("$PYTHON" -I -c 'import json, sys
+        try:
+            root = json.load(sys.stdin).get("recomputed_root") or ""
+        except ValueError:
+            root = ""
+        print(root if isinstance(root, str) else "")' <<< "$report") || root=""
+        if [ "$status" -eq 0 ]; then
+          result=PASS
+        else
+          result=FAIL
+        fi
+        {
+          echo "result=$result"
+          echo "root=$root"
+        } >> "$GITHUB_OUTPUT"
+        if [ "$result" != PASS ]; then
+          echo "::error title=Kit did not verify::verify.py exited $status for $KIT_PATH"
+          exit 1
+        fi

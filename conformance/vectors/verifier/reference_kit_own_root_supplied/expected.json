@@ -1,0 +1,8 @@
+{
+  "args": [
+    "--expect-root",
+    "0c4a0003f3aa1dfc670062b8f315c5fb801b439a798de3830ed203b2b5009c6d"
+  ],
+  "from": "the base kit, its own root supplied",
+  "verdict": "PASS"
+}

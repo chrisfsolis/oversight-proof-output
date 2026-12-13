@@ -1,0 +1,5 @@
+{
+  "args": [],
+  "from": "the public test suite, kitcases.py CASES['files_is_an_object']",
+  "verdict": "FAIL"
+}

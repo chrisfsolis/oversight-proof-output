@@ -1,0 +1,5 @@
+{
+  "args": [],
+  "from": "the public test suite, kitcases.py CASES['bidi_and_emoji_in_a_name']",
+  "verdict": "FAIL"
+}

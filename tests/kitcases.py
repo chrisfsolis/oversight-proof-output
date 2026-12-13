@@ -306,6 +306,20 @@ def _empty_packet(kit: Path) -> None:
     seal(kit, {"files": []}, [])
 
 
+def _nothing_checked(kit: Path) -> None:
+    """The only listed file is the redactable one, and it is omitted: no byte is compared (D5)."""
+    envelope = "snapshot_envelope.json"
+    packet = kit / "packet"
+    digest = sha256_file(packet / envelope)
+    for child in sorted(packet.iterdir()):
+        if child.name != MANIFEST.name:
+            shutil.rmtree(child) if child.is_dir() else child.unlink()
+    provenance = json.loads((kit / PROVENANCE).read_bytes())
+    provenance["redacted_files"] = [envelope]
+    (kit / PROVENANCE).write_bytes(json.dumps(provenance).encode("utf-8"))
+    seal(kit, {"files": [{"path": envelope, "sha256": digest}]})
+
+
 def _dotdot_entry(kit: Path) -> None:
     _add_entry(kit, "../../" + OUTSIDE_NAME, sha256_file(outside_file(kit)))
 
@@ -427,6 +441,7 @@ CASES: dict[str, Case] = {
     "forged_roots": Case("a", _forged_roots, "content changed"),
     "swapped_hashes": Case("a", _swapped_hashes, "content changed"),
     "no_expected_root": Case("a", _no_expected_root, "expected_manifest_root_hash"),
+    "nothing_checked": Case("a", _nothing_checked, "nothing was checked"),
     # D1b: nothing outside the kit is read.
     "dotdot_entry": Case("b", _dotdot_entry, "inside the kit"),
     "absolute_entry": Case("b", _absolute_entry, "inside the kit"),
@@ -593,16 +608,20 @@ def bytes_match(kit: Path) -> bool:
     if any(d.startswith("link") for d in on_disk.values()):
         return False
     entries = []
+    compared = 0
     for path in sorted(listed):
         if path in on_disk:
             if on_disk[path] != listed[path]:
                 return False
             entries.append((path, on_disk[path]))
+            compared += 1
         elif path in redacted:
             entries.append((path, listed[path]))
         else:
             return False
-    if set(on_disk) - set(listed) or not entries:
+    # NOTHING COMPARED IS NOT A MATCH (evidence-claims D5): a kit whose every listed file is the
+    # redacted one, omitted, has no bytes that match anything.
+    if set(on_disk) - set(listed) or not entries or not compared:
         return False
     root = chain_root(entries)
     return bool(root == manifest.get("root_hash") == provenance.get("expected_manifest_root_hash"))

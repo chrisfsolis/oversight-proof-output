@@ -1,0 +1,51 @@
+{
+  "as_of": "2026-05-20T00:00:00Z",
+  "format_version": "11",
+  "genesis": "fe5644cfa7cc7d9d8a75caa6e104e83ad560ad99ada403ca33756fd45fda094a",
+  "root_hash": "0c4a0003f3aa1dfc670062b8f315c5fb801b439a798de3830ed203b2b5009c6d",
+  "record_count": 3,
+  "files": [
+    {
+      "path": "audit-consistency/run_manifest.json",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "path": "audit-consistency/run_manifest.json",
+      "sha256": "200c6e54e3e1d766045cb6910370816998550d0809231256305511ccf6371063"
+    },
+    {
+      "path": "oversight_report.json",
+      "sha256": "55ade767b3cea13d34b8b4d0c535f086a5e8ac4cd4b0601a4c15fe65a4836ecd"
+    },
+    {
+      "path": "snapshot_envelope.json",
+      "sha256": "852cf5c1533859912bd10828089df030d02573f752705bc50ed328a0e8670cef"
+    }
+  ],
+  "records": [
+    {
+      "content_hash": "be7a240bbd7851780cc7c10c624c2c94ad853907e1f553b67b2ce567ac283fad",
+      "index": 0,
+      "link_hash": "9be28bfeafb0e20a6c8082937c1a36d787aa79725aaf18d5c4aacb5b9274edfa",
+      "prev_hash": "fe5644cfa7cc7d9d8a75caa6e104e83ad560ad99ada403ca33756fd45fda094a",
+      "record_id": "audit-consistency/run_manifest.json"
+    },
+    {
+      "content_hash": "e50f21035c71dc6573f891a029096122023eee928fb113e70f4468ac0d3e5561",
+      "index": 1,
+      "link_hash": "85ee92846f9be8eea51a4270b1d874d54715a3082bbcfe66ff97ff8d18dac607",
+      "prev_hash": "9be28bfeafb0e20a6c8082937c1a36d787aa79725aaf18d5c4aacb5b9274edfa",
+      "record_id": "oversight_report.json"
+    },
+    {
+      "content_hash": "8c9ae41039d5bab6f61f24a62e66ec686a343747a00180323190b18c0c026e14",
+      "index": 2,
+      "link_hash": "0c4a0003f3aa1dfc670062b8f315c5fb801b439a798de3830ed203b2b5009c6d",
+      "prev_hash": "85ee92846f9be8eea51a4270b1d874d54715a3082bbcfe66ff97ff8d18dac607",
+      "record_id": "snapshot_envelope.json"
+    }
+  ],
+  "note": "SHA-256 hash chain over every packet file (sorted by path). Recompute each hash and rebuild the chain; a changed root means a file was modified, added, or removed.",
+  "integrity_spec": "2",
+  "header_sha256": "340de8de8096405554740c19b2299a7e6754e24745b3f164020bcdee78d5104b"
+}

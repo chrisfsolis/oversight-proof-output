@@ -1,0 +1,5 @@
+{
+  "args": [],
+  "from": "the public test suite, webparity.py JSON_CASES['format_version in other decimal digits']",
+  "verdict": "FAIL"
+}

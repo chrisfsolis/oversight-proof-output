@@ -1,5 +1,12 @@
 # Optional timestamp anchoring (RFC 3161)
 
+> **Not part of OversightProof 1.0.** The `oversight-anchor` program is no longer installed.
+> Its anchoring commands are hidden and experimental: they run as
+> `python -m oversight_proof_timestamp`, which prints a one-line notice on stderr first, and they
+> may change or be removed. The desktop app no longer anchors anything. The RFC 3161 timestamp
+> OversightProof 1.0 offers is the `oversight timestamp` command, described in its own page,
+> `docs/v1/timestamps.md`.
+
 > **Status: optional, opt-in, additive.** This feature is off unless you ask for it. The engine
 > stays local-first, offline, deterministic, and dependency-free; all anchoring code lives outside
 > the `oversight_proof` package. Wording here is advisory — no compliance or certification claims.
@@ -38,7 +45,8 @@ exactly this, and the standalone trust anchor (`kit/verify.py`) still passes aft
 
 Anchoring sends the TSA **only the dossier root hash** — never decision data, names, or any packet
 content. The root is a SHA-256 digest; the TSA timestamps that digest and learns nothing about what
-it summarizes. This privacy fact is stated in `oversight-anchor anchor --help`.
+it summarizes. This privacy fact is stated in
+`python -m oversight_proof_timestamp anchor --help`.
 
 ## Default-offline; one call to stamp, none to verify
 
@@ -47,11 +55,12 @@ it summarizes. This privacy fact is stated in `oversight-anchor anchor --help`.
   made.
 - **Obtaining a stamp needs exactly one network call** — that is inherent to asking an external
   authority for a timestamp.
-- **Verifying a stamp is fully offline.** `oversight-anchor verify` makes no network call: it checks
-  the token's signature against a TSA certificate (supplied with `--tsa-cert`, or the small bundled
-  set of well-known TSA roots) and confirms the token's `messageImprint` commits to this packet's
-  dossier root, then reports `PASS`/`FAIL` plus the `genTime`. The `verify` module imports nothing
-  that can reach the network, and a test enforces that.
+- **Verifying a stamp is fully offline.** `python -m oversight_proof_timestamp verify` makes no
+  network call: it checks the token's signature against a TSA certificate (supplied with
+  `--tsa-cert`, or the small bundled set of well-known TSA roots) and confirms the token's
+  `messageImprint` commits to this packet's dossier root, then reports `PASS`/`FAIL` plus the
+  `genTime`. The `verify` module imports nothing that can reach the network, and a test enforces
+  that.
 
 ## Install
 
@@ -65,16 +74,16 @@ pip install 'oversight-proof[timestamp]'
 
 ```sh
 # Anchor a produced packet against a free public TSA (anonymous):
-oversight-anchor anchor mypacket --tsa-url https://freetsa.org/tsr
+python -m oversight_proof_timestamp anchor mypacket --tsa-url https://freetsa.org/tsr
 
 # Verify the sidecar offline (uses the bundled roots, or pass --tsa-cert):
-oversight-anchor verify mypacket
-oversight-anchor verify mypacket --tsa-cert path/to/tsa-ca.pem --json
+python -m oversight_proof_timestamp verify mypacket
+python -m oversight_proof_timestamp verify mypacket --tsa-cert path/to/tsa-ca.pem --json
 ```
 
-`python -m oversight_proof_timestamp anchor|verify ...` is equivalent to the `oversight-anchor`
-console script. This CLI is deliberately separate from the `oversight` engine CLI so the engine
-never gains the dependency or the network surface.
+`python -m oversight_proof_timestamp anchor|verify ...` replaces the `oversight-anchor` console
+script, which is no longer installed. This CLI is deliberately separate from the `oversight`
+engine CLI so the engine never gains the dependency or the network surface.
 
 ### Known free public TSAs
 
@@ -93,7 +102,7 @@ it covers. Reaching that level here is purely a configuration and business decis
 change:
 
 ```sh
-oversight-anchor anchor mypacket \
+python -m oversight_proof_timestamp anchor mypacket \
   --tsa-url https://qtsp.example/qualified/tsr \
   --tsa-credential env:QTSP_KEY
 ```

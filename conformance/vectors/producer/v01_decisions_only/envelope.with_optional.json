@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0.0",
+  "as_of": "2026-03-31T00:00:00Z",
+  "scenario": "conformance vector: decisions only",
+  "decision_log": [
+    {
+      "decision_id": "D-001",
+      "item_id": "ITEM-001",
+      "reviewer_id": "rev_b",
+      "outcome": "approve",
+      "decided_at": "2026-03-03T09:11:00Z",
+      "decision_latency_minutes": 5.0,
+      "edited": false,
+      "override": false,
+      "prior_recommendation": "approve",
+      "verifier_ids": [],
+      "stop_invoked": false
+    },
+    {
+      "decision_id": "D-002",
+      "item_id": "ITEM-002",
+      "reviewer_id": "rev_c",
+      "outcome": "reject",
+      "decided_at": "2026-03-04T09:12:00Z",
+      "decision_latency_minutes": 6.0,
+      "edited": true,
+      "override": false,
+      "prior_recommendation": "approve",
+      "verifier_ids": [],
+      "stop_invoked": false
+    },
+    {
+      "decision_id": "D-003",
+      "item_id": "ITEM-003",
+      "reviewer_id": "rev_a",
+      "outcome": "approve",
+      "decided_at": "2026-03-05T09:13:00Z",
+      "decision_latency_minutes": 7.0,
+      "edited": false,
+      "override": false,
+      "prior_recommendation": "approve",
+      "verifier_ids": [],
+      "stop_invoked": false
+    },
+    {
+      "decision_id": "D-004",
+      "item_id": "ITEM-004",
+      "reviewer_id": "rev_b",
+      "outcome": "escalate",
+      "decided_at": "2026-03-06T09:14:00Z",
+      "decision_latency_minutes": 8.0,
+      "edited": true,
+      "override": true,
+      "prior_recommendation": "approve",
+      "verifier_ids": [],
+      "stop_invoked": false
+    },
+    {
+      "decision_id": "D-005",
+      "item_id": "ITEM-005",
+      "reviewer_id": "rev_c",
+      "outcome": "approve",
+      "decided_at": "2026-03-07T09:15:00Z",
+      "decision_latency_minutes": 9.0,
+      "edited": false,
+      "override": false,
+      "prior_recommendation": "approve",
+      "verifier_ids": [],
+      "stop_invoked": false
+    },
+    {
+      "decision_id": "D-006",
+      "item_id": "ITEM-006",
+      "reviewer_id": "rev_a",
+      "outcome": "request_changes",
+      "decided_at": "2026-03-08T09:16:00Z",
+      "decision_latency_minutes": 10.0,
+      "edited": true,
+      "override": false,
+      "prior_recommendation": "approve",
+      "verifier_ids": [],
+      "stop_invoked": false
+    }
+  ],
+  "appeal_records": {
+    "schema_version": "1.0",
+    "appeals": [
+      {
+        "appeal_id": "APL-0001",
+        "decision_id": "D-002",
+        "submitted_at": "2026-03-20T09:00:00Z",
+        "resolved_at": "2026-03-21T10:00:00Z",
+        "outcome": "granted",
+        "rationale_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      {
+        "appeal_id": "APL-0002",
+        "decision_id": "D-006",
+        "submitted_at": "2026-03-22T09:00:00Z",
+        "resolved_at": "2026-03-24T15:30:00Z",
+        "outcome": "denied",
+        "rationale_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    ]
+  }
+}

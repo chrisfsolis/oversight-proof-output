@@ -1,0 +1,5 @@
+{
+  "args": [],
+  "from": "the public test suite, kitcases.py CASES['drive_relative_entry']",
+  "verdict": "FAIL"
+}

@@ -1,4 +1,4 @@
-# Evidence-packet integrity format (v1)
+# Evidence-packet integrity format (v2)
 
 > **Status: normative, stable, offline.** This document specifies the tamper-evidence format of an
 > Oversight Proof evidence packet: the canonical serialization, the SHA-256 hash chain, the manifest
@@ -15,6 +15,12 @@ comparing its root to the recorded root detects any modified, added, removed, or
 chain root is also the **dossier root** that an [oversight receipt](receipt_spec.md) commits to.
 
 Key words **MUST**, **MUST NOT**, **SHOULD**, and **MAY** are used in their ordinary normative sense.
+
+**Version 2 is additive over version 1.** It adds one fingerprint, `header_sha256`, over the
+manifest's header -- every field beside the two per-file lists -- and a field naming the version,
+`integrity_spec`. The chain, the root's formula and every field version 1 defined are unchanged, so a
+version-1 verifier still passes an untouched version-2 packet; see
+[§3.1.1](#311-the-header-fingerprint-version-2) for what each verifier does with each manifest.
 
 ## 1. The two serializations
 
@@ -196,6 +202,8 @@ layout.
 The tamper-evidence manifest at the packet root. Fields:
 
 - `as_of` (string) — the packet's time anchor, copied from the input envelope.
+- `format_version` (string) — the packet format generation, a whole number written as text (for
+  example `"11"`). Optional in version 1; a verifier that re-derives the packet keys on it.
 - `genesis` (string) — the `GENESIS` constant (64 lowercase hex).
 - `root_hash` (string) — the chain root (64 lowercase hex).
 - `record_count` (integer) — the number of files covered (= number of records).
@@ -206,6 +214,11 @@ The tamper-evidence manifest at the packet root. Fields:
   five fields: `content_hash`, `index`, `link_hash`, `prev_hash`, `record_id`. Here `record_id`
   equals the file's `path`, and the record's `payload` is `{"sha256": <that file's sha256>}`.
 - `note` (string) — a human-readable description of the construction.
+- `integrity_spec` (string) — **version 2.** The integrity format version, `"2"`. Absent in a
+  version-1 manifest.
+- `header_sha256` (string) — **version 2.** The header fingerprint
+  ([§3.1.1](#311-the-header-fingerprint-version-2)), 64 lowercase hex. Absent in a version-1
+  manifest.
 
 The manifest file **itself is excluded** from the chain: when building or verifying, the file named
 `integrity_manifest.json` at the packet root is not one of the covered files.
@@ -215,6 +228,33 @@ The two hashing levels for a packet file are therefore:
 1. `sha256` = SHA-256 of the file's raw bytes (this is a hash of bytes, **not** of `canonical_json`).
 2. the record's `content_hash` = `content_hash({"sha256": <that hex>})` (this **is** a `canonical_json`
    hash), which then feeds the `link_hash`.
+
+### 3.1.1 The header fingerprint (version 2)
+
+The chain covers the packet's files and nothing in the manifest itself, so in version 1 nothing
+covered the manifest's own fields: an edited `format_version` or `as_of` left every file and the
+root intact. Version 2 covers them:
+
+```
+header         = the manifest object with the keys "files", "records" and "header_sha256" removed
+header_sha256  = content_hash(header)
+```
+
+The header is therefore `as_of`, `format_version`, `genesis`, `root_hash`, `record_count`, `note`
+and `integrity_spec`, and any field a later version adds beside them. `content_hash` sorts the keys
+([§1.3](#13-content_hash)), so the order on disk does not matter. **`root_hash` keeps version 1's
+formula**: it is still the chain root over the files alone, and the header fingerprint is a second,
+separately named value, never folded into it.
+
+**What each verifier does with each manifest:**
+
+| manifest | a version-1 verifier | a version-2 verifier |
+| --- | --- | --- |
+| version 1 (no `header_sha256`, no `integrity_spec`) | checks the files and the root | checks the files and the root, and says the header is not covered by a fingerprint |
+| version 2, untouched | checks the files and the root, and passes; it does not read the two new fields | also recomputes `header_sha256`, and passes |
+| version 2, a header field edited | passes if the files and root are untouched: it cannot see the edit | **FAILS**: the header does not match `header_sha256` |
+| version 2 with both new fields removed | as version 1 | **FAILS** when `format_version` names a format written with a fingerprint (11 or later): the fingerprint was removed |
+| `integrity_spec` naming a version it does not know | as version 1 | **FAILS**, naming the version |
 
 ### 3.2 `run_manifest.json`
 
@@ -261,10 +301,16 @@ A verifier is given a packet directory. It MUST:
 4. Build the chain ([§2](#2-the-hash-chain)) over those records in sorted order and take its root.
 5. Compare against the manifest.
 
+6. **Version 2:** if the manifest carries `integrity_spec` or `header_sha256`, recompute the header
+   fingerprint ([§3.1.1](#311-the-header-fingerprint-version-2)) and compare it with
+   `header_sha256`. If it carries neither, treat it as version 1 -- unless its `format_version` is
+   11 or later, which is written with a fingerprint, so its absence means it was removed.
+
 **PASS** requires all of: the recomputed record count equals the manifest's; each recomputed
 `record_id`, `content_hash`, and `link_hash` equals the manifest's stored record at the same index;
-and the recomputed root equals the manifest's `root_hash`. If an `expected_root` is supplied out of
-band (for example from a receipt or `provenance.json`), it MUST also equal the recomputed root.
+the recomputed root equals the manifest's `root_hash`; and, for a version-2 manifest, the recomputed
+header fingerprint equals `header_sha256`. If an `expected_root` is supplied out of band (for
+example from a receipt or `provenance.json`), it MUST also equal the recomputed root.
 
 Otherwise the result is **FAIL**, and a conforming verifier SHOULD name the **first** divergence, by
 index and kind:
@@ -277,10 +323,85 @@ index and kind:
 - **`link`** — the per-link hash differs though content matched (a chain inconsistency).
 - **`root`** — every per-record hash matched but the manifest root, or a supplied expected root,
   differs.
+- **`header`** — version 2: the chain and root hold but the header does not match `header_sha256`,
+  or the fingerprint was removed, or `integrity_spec` names an unknown version.
 
 A single changed byte in any covered file surfaces as a `content` divergence naming that file; a
 deleted or added file surfaces as a `count` divergence. The check reads only bytes already in the
 packet: it makes no network call and reads no wall clock.
+
+## 5. Points settled for independent implementations
+
+The sections above left some bytes and some verdicts to the reader. This section settles them, each
+to what the standalone verifier `verify.py` already does. It is additive: no rule above changes, no
+verdict the sections above decide changes, the canonical byte layout does not change, and no format
+version moves. Each clarification is numbered so a test can hold it to the verifier's behavior.
+
+### 5.1 The canonical form, byte by byte
+
+**C1.** In `canonical_json` a string is written between double quotes with exactly these escapes: `\"` for a quotation mark, `\\` for a backslash, `\b`, `\f`, `\n`, `\r` and `\t` for those five controls, and `\u` with four lower-case hex digits for every other character below U+0020; every other character, U+007F, U+2028 and U+2029 included, is written as its UTF-8 bytes, and `/` is not escaped.
+
+**C2.** A string holding a lone surrogate (a code point from U+D800 to U+DFFF that is not half of a pair) has no UTF-8 form and cannot be hashed, and a verifier that meets one in the manifest FAILS the packet.
+
+**C3.** An integer is written in decimal with no limit on its size, and `-0` read as an integer is written `0`; a number with a fraction or an exponent is read as an IEEE 754 double and written as the shortest decimal that reads back as the same double, in plain form with at least one digit after the point when its decimal exponent is from -4 to 15 (`1.0`, `0.0001`, `1000000000000000.0`), and otherwise as a mantissa, `e`, a sign and at least two exponent digits (`1e-05`, `1e+16`, `1.5e+300`), with `-0.0` keeping its sign.
+
+**C4.** A number too large for a double cannot be written, and a verifier that meets one in the manifest's header FAILS the packet.
+
+**C5.** Object keys are stringified but never timestamp-normalized; only string values are.
+
+**C6.** Every string value in a hashed object is normalized, the `record_id` of a link object included, so a file whose path is shaped like a timestamp is chained under its normalized path.
+
+### 5.2 Timestamp normalization, exactly
+
+**C7.** The shape of §1.2 must match the whole string, and is exactly: four digits, `-`, two digits, `-`, two digits, a capital `T` or one space, two digits, `:`, two digits, then optionally `:` and two digits, then optionally `.` and one or more digits, then optionally a capital `Z` or a sign, two digits, an optional `:` and two digits.
+
+**C8.** A fraction may follow the minutes with no seconds (the seconds are then `00`), it has no length limit, and its digits are kept as written less any trailing `0` characters.
+
+**C9.** A digit is any Unicode decimal digit, and the date, time and seconds are written back in ASCII digits.
+
+**C10.** One line feed at the very end of a string does not stop it matching and is dropped from the normalized output, so `2026-03-16T12:30:45Z` followed by a line feed normalizes to `2026-03-16T12:30:45Z`.
+
+**C11.** The offset's hours and minutes are not range-checked, so `+05:99` shifts the instant by five hours and ninety-nine minutes.
+
+**C12.** A matching string is a real instant when its year is 1 to 9999 and its month, day, hour (0 to 23), minute (0 to 59) and second (0 to 59) name a date and time that exists; when the offset shift would carry it before year 1 or after year 9999 the string cannot be normalized, and a verifier that meets one in the manifest FAILS the packet.
+
+### 5.3 Reading the manifest and the packet
+
+**C13.** A verifier FAILS a packet whose manifest is missing, is not UTF-8, begins with a byte-order mark, is not JSON, is not a JSON object, repeats a key in any object, or holds `NaN`, `Infinity` or `-Infinity`: each is a manifest that can be read two ways or not at all.
+
+**C14.** A verifier MAY refuse input past fixed limits, and the reference verifier refuses a manifest larger than 16 MiB or nested deeper than 32 levels, one listing more than 10,000 files, and a packet holding more than 20,000 files and folders or folders nested more than 32 deep.
+
+**C15.** Hex values in the manifest are compared exactly as written, so a `root_hash`, a file's `sha256` or a `header_sha256` written in upper case does not match, and the packet FAILS.
+
+**C16.** Enumeration follows no link: a packet holding a symbolic link or a Windows junction anywhere FAILS, and so does one holding anything that is neither a folder nor a regular file; an empty folder covers nothing and is not an error, and a file whose name begins with a dot is covered like any other.
+
+**C17.** A manifest path is a non-empty relative path whose parts are separated by `/`, and one that is absolute or holds an empty, `.` or `..` part FAILS.
+
+**C18.** Names are compared as the file system reports them, without Unicode normalization, but a manifest listing two paths that are equal once letter case and Unicode form are ignored FAILS, because some file systems store the two as one file.
+
+**C19.** The divergence kinds of §4 are the engine's report, in the order it checks them; a verifier MAY report every divergence it finds instead of the first, as `verify.py` does, and what two verifiers must agree on is the verdict.
+
+### 5.4 The version-2 fields, exactly
+
+**C20.** `integrity_spec` is known only as the JSON string `"2"`; any other value, the string `"1"` and the number `2` included, FAILS as an unknown version.
+
+**C21.** A manifest carrying `integrity_spec` without a string `header_sha256`, or `header_sha256` without `integrity_spec`, FAILS on its header.
+
+**C22.** `format_version` is read only from a JSON string all of whose characters are digits: a string of decimal digits (ASCII or any other Unicode decimal digits) is read as its number, a string holding a digit that is not a decimal digit (a superscript two, for one) FAILS, and any other value, a JSON number included, records no format, so a manifest without the two version-2 fields is then read as version 1.
+
+### 5.5 The file layout, byte by byte
+
+**C23.** In the file layout of §1.4 a scalar is written with the escapes of C1 and the numbers of C3, and every non-ASCII character is written as its UTF-8 bytes, never escaped.
+
+### 5.6 The verification kit
+
+**C24.** The standalone verifier checks a kit: a folder holding `provenance.json` and the packet, and from `provenance.json` it reads `packet_dir` (a relative path inside the kit, by default `packet`), `manifest_file` (a bare file name, by default `integrity_manifest.json`), `redacted_files` and `expected_manifest_root_hash`.
+
+**C25.** `expected_manifest_root_hash` is required, and the recomputed root must equal it as well as the manifest's `root_hash`; a kit without it FAILS.
+
+**C26.** `redacted_files` may name only `snapshot_envelope.json`, which, when the manifest lists it and the packet does not hold it, is chained under its recorded hash; any other name it lists FAILS the kit, and so does a kit in which no file's bytes were compared.
+
+**C27.** `provenance.json` is read under the rules of C13 with a limit of 1 MiB, and a link on the way to it, to the packet folder or to the manifest FAILS the kit.
 
 ## Test vectors
 
@@ -320,6 +441,16 @@ Result:
 
 - dossier `root_hash` = `4d24f04684369303bf85693d26e9f0c4556b998b6a4fab5248491782726363b5`
 - root of an empty chain = `GENESIS` = `fe5644cfa7cc7d9d8a75caa6e104e83ad560ad99ada403ca33756fd45fda094a`
+
+### Worked header fingerprint (version 2)
+
+A manifest over the two records above, with its header:
+
+- header = `{"as_of":"2026-05-20T00:00:00Z","format_version":"11","genesis":"fe5644cfa7cc7d9d8a75caa6e104e83ad560ad99ada403ca33756fd45fda094a","integrity_spec":"2","note":"worked example","record_count":2,"root_hash":"4d24f04684369303bf85693d26e9f0c4556b998b6a4fab5248491782726363b5"}`
+- `header_sha256` = `bef279cc910d2927d45dcddcd08aa15fbc07ce08cf14e02de11d316459ea0bdc`
+
+The header above is already in canonical form. Its `root_hash` is the worked chain's root: the
+fingerprint covers the root, and the root's formula is version 1's.
 
 ### End-to-end reference
 

@@ -1,0 +1,1 @@
+{"tool": "oversight-proof", "command": "oversight verify <packet-dir> --emit-kit --out <kit-dir>", "expected_manifest_root_hash": "50f32c29d651cc7661eb6c8a56df04a7f5392bd76353fcd0958ff106679e6a4f", "as_of": "2026-05-20T00:00:00Z", "packet_dir": "packet", "manifest_file": "integrity_manifest.json", "redacted_files": [], "network_access": "none"}

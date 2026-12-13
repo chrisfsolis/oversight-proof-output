@@ -34,7 +34,7 @@ Without --expect-root, PASS says the kit is internally consistent: the manifest 
 travel in this kit, so someone who changed a file could change them too. With --expect-root and a
 root you received separately, PASS says the packet matches that root.
 
-Expected root hash: bdb5a2b68fc2ddd3548607cf7c3f5668e431d0974bd530218d1cedfff62b747f
+Expected root hash: dd28547379b2e1a608e5de0a22eedbe431fecd21d47bc4a367143e58ccb42c13
 Files covered: 75
 
 ## What this does and does not check

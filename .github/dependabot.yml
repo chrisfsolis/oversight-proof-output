@@ -6,6 +6,13 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # CodeQL's init, analyze and upload-sarif are one action at one version: proposed apart, they
+    # arrive as separate pull requests that each leave the workflows naming two SHAs. Grouped, one
+    # pull request moves all three together.
+    groups:
+      codeql-action:
+        patterns:
+          - "github/codeql-action*"
   - package-ecosystem: pip
     directory: /fuzz
     schedule:

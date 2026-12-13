@@ -1,8 +1,11 @@
-# The public test suite (tests/), on every supported Python and operating system.
+# The public test suite (tests/) and the conformance kit's own tests (conformance/tests/), on every
+# supported Python and operating system.
 #
-# Stock Python only: nothing is installed, matching verify.py's promise that a recipient needs
-# nothing but the interpreter. Every action is pinned by full commit SHA (its version in the
-# comment); the token is read-only and is not kept in the checkout.
+# Stock Python, and no Python package installed, matching verify.py's promise that a recipient
+# needs nothing but the interpreter. Node.js is set up for the browser page's tests only: they run
+# its checks under node and compare them with verify.py's, and open the page in the runner's
+# preinstalled Chrome. Every action is pinned by full commit SHA (its version in the comment); the
+# token is read-only and is not kept in the checkout.
 name: ci
 
 on:
@@ -20,7 +23,9 @@ jobs:
   test:
     name: test (${{ matrix.os }}, py${{ matrix.python-version }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    # 30, not 15: the browser page's parity run checks 1,000 seeded kits with verify.py and the
+    # page each; measured on a Windows desktop it takes about four minutes.
+    timeout-minutes: 30
     permissions:
       contents: read
     strategy:
@@ -37,8 +42,15 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: "24"
+
       - name: The published kit verifies
         run: python verify.py examples/kit/reference_packet
 
       - name: The test suite (unittest, nothing installed)
         run: python -m unittest discover -s tests -v
+
+      - name: The conformance kit's tests (unittest, nothing installed)
+        run: python -m unittest discover -s conformance/tests -v

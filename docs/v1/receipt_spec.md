@@ -1,8 +1,16 @@
 # Oversight receipt spec (v1)
 
+> **Status in OversightProof 1.0.** The commands that produce and check receipts are hidden and
+> experimental: they run as `python -m oversight_proof_timestamp` (or `oversight run --attest`), are
+> not part of OversightProof 1.0, and may change or be removed. The desktop app no longer creates or
+> verifies receipts. The format below is unchanged.
+
 > **Status: optional, opt-in, additive, offline.** An oversight receipt is produced *after* a packet
-> exists, by the optional `timestamp` extra (outside the engine). It changes no packet bytes and the
-> engine never imports it. Wording here is advisory — no compliance or certification claims.
+> exists, by the optional `timestamp` extra (outside the engine). It changes no packet bytes. The
+> engine makes no network call; the command line loads the timestamp package only when a
+> timestamp command is run, or when `oversight verify` finds a timestamp proof beside
+> a packet and checks it offline. Wording here is advisory — no compliance or certification
+> claims.
 
 An **oversight receipt** is a small, portable, offline-verifiable file that anchors the *existence*,
 *time*, and *immutability* of an Oversight Proof evidence dossier, while revealing no decision data.

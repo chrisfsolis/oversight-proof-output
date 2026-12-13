@@ -1,0 +1,1 @@
+A FILE OUTSIDE THE KIT. verify.py must never open this.

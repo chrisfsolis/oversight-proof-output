@@ -1,0 +1,5 @@
+{
+  "args": [],
+  "from": "the public test suite, kitcases.py CASES['entry_path_not_a_string']",
+  "verdict": "FAIL"
+}

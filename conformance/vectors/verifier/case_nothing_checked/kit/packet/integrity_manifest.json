@@ -1,0 +1,9 @@
+{
+  "files": [
+    {
+      "path": "snapshot_envelope.json",
+      "sha256": "852cf5c1533859912bd10828089df030d02573f752705bc50ed328a0e8670cef"
+    }
+  ],
+  "root_hash": "320de1117ce49e5856dfb2384a5748633524a6895363fec8d1d5cf635a82b4f1"
+}

@@ -1,0 +1,5 @@
+{
+  "args": [],
+  "from": "the public test suite, webparity.py JSON_CASES['brackets inside strings do not count toward depth']",
+  "verdict": "PASS"
+}

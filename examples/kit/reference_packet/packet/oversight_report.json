@@ -12,7 +12,7 @@
       {"area": "Auto-approval safety", "status": "high_attention"},
       {"area": "Evidence integrity", "status": "tamper_evident_manifest"}
     ],
-    "plain_summary": ["49 review items were recorded over Consumer lending - loan application review, as of 2026-05-20; 20 of them are recorded as in scope.", "All 20 review items have at least one recorded decision (100%). 14 of 40 decisions changed the AI's output in some way (35%). 0 of 29 auto-approved items later turned out to need a person.", "No governance action is recommended by this packet."]
+    "plain_summary": ["49 review items were recorded over Consumer lending - loan application review, as of 2026-05-20; 20 of them are recorded as in scope.", "All 20 review items have at least one recorded decision (100%). 14 of 40 decisions changed the AI's output in some way (35%). 0 of 29 auto-approved items later turned out to need a person.", "2 decisions were made faster than your policy's minimum review time. Ask the reviewers whether those items were simple, or whether the review step is being skipped."]
   },
   "key_metrics": [
     {
@@ -106,7 +106,7 @@
       "metric": "inter_rater_reliability",
       "label": "Inter-rater reliability",
       "tool": "audit-consistency",
-      "value": "0.829",
+      "value": "0.805",
       "status": "evidenced",
       "confidence": {"band": "HIGH", "fraction": 1.0, "present": 40, "reason": "`outcome` present in 100% of decision_log records", "total": 40},
       "count": null,
@@ -169,15 +169,15 @@
     },
     {
       "framework": "CCPA ADMT",
-      "version": "CCPA ADMT regulations (version unsourced)",
+      "version": "CCPA ADMT regulations, as the California Privacy Protection Agency publishes them",
       "authoritative": true,
-      "note": "Requirements are stated as docs/ccpa_admt_crosswalk.md states them; references are narrative rather than section citations, because that document carries none. Descriptions are own-words paraphrases. Advisory mapping only, not a compliance determination and not legal advice.",
+      "note": "Section numbers refer to the regulations text the California Privacy Protection Agency publishes. Four of the five references cite a section: section 7001(e)(1)(A), (B) and (C), and section 7001(e) and (e)(1); the risk-assessment reference carries none. docs/ccpa_admt_crosswalk.md relates each entry to the provision it cites and links that text. Descriptions are own-words paraphrases. Advisory mapping only, not a compliance determination and not legal advice.",
       "entries": [
-        {"obligation_id": "reviewer_can_interpret_output", "reference": "CCPA ADMT definition § 7001(e)(1)(A): the reviewer knows how to interpret and use the output", "description": "Show that reviewers engage with the output rather than passing it through untouched.", "metrics": ["intervention_rate", "edit_rate"], "status": "evidenced", "note": "THIS AND THE TWO ROWS BELOW CITE THE DEFINITION, NOT AN EXCEPTION. The three requirements they read -- interpret, review, authority -- are the elements of 'human involvement' in the definition of ADMT at section 7001(e)(1), so they decide whether a use is in this Article's scope at all. The appeal exception at section 7221(b)(1) is a different provision with a different consequence, and these rows do not read it."},
+        {"obligation_id": "reviewer_can_interpret_output", "reference": "CCPA ADMT definition § 7001(e)(1)(A): the reviewer knows how to interpret and use the output", "description": "Show that reviewers use the output to make the decision, acting on it rather than passing it through untouched.", "metrics": ["intervention_rate", "edit_rate"], "status": "evidenced", "note": "THIS AND THE TWO ROWS BELOW CITE THE DEFINITION, NOT AN EXCEPTION. The three requirements they read -- interpret, review, authority -- are the elements of 'human involvement' in the definition of ADMT at section 7001(e)(1), so they decide whether a use is in this Article's scope at all. The appeal exception at section 7221(b)(1) is a different provision with a different consequence, and these rows do not read it."},
         {"obligation_id": "reviewer_actually_reviews", "reference": "CCPA ADMT definition § 7001(e)(1)(B): the reviewer reviews and analyzes the output", "description": "Show that review happens across the decisions it is claimed for, not selectively.", "metrics": ["coverage"], "status": "evidenced", "note": ""},
         {"obligation_id": "reviewer_authority_to_overturn", "reference": "CCPA ADMT definition § 7001(e)(1)(C): the reviewer has authority to make or change the decision", "description": "Show that reviewers can change or stop a decision, and that they do so in practice.", "metrics": ["override_rate", "intervention_rate", "stop_rate"], "status": "evidenced", "note": ""},
-        {"obligation_id": "not_substantially_replacing_humans", "reference": "CCPA ADMT opt-out trigger: the system replaces or substantially replaces human decision-making", "description": "Show the combined picture a reviewer-led process leaves: decisions covered, and overturning and intervention occurring rather than structurally absent.", "metrics": ["coverage", "override_rate", "intervention_rate", "escape_rate"], "status": "evidenced", "note": "`escape_rate` IS HERE BECAUSE THE DEFINITION TURNS ON THE UNGATED SIDE. Section 7001(e)(1) defines substantially replacing human decisionmaking as using the output to make a decision WITHOUT human involvement, so what was decided with nobody involved bears on this obligation as directly as what was covered."},
-        {"obligation_id": "risk_assessment_human_oversight_part", "reference": "CCPA ADMT risk assessment for significant-decision uses", "description": "Conduct a risk assessment for uses that make significant decisions, of which human oversight is one part rather than the whole.", "metrics": [], "status": "not_measured_by_this_tool", "note": "The obligation is to conduct a risk assessment. This tool produces one input to the human-oversight portion of it, and holding that input is not having conducted the assessment. Evidenced by the completed risk assessment itself."}
+        {"obligation_id": "not_substantially_replacing_humans", "reference": "CCPA ADMT definition § 7001(e) and (e)(1): technology that replaces or substantially replaces human decisionmaking", "description": "Show the combined picture a reviewer-led process leaves: decisions covered, and overturning and intervention occurring rather than structurally absent.", "metrics": ["coverage", "override_rate", "intervention_rate", "escape_rate"], "status": "evidenced", "note": "`escape_rate` IS HERE BECAUSE THE DEFINITION TURNS ON THE UNGATED SIDE. Section 7001(e)(1) defines substantially replacing human decisionmaking as using the output to make a decision WITHOUT human involvement, so what was decided with nobody involved bears on this obligation as directly as what was covered."},
+        {"obligation_id": "risk_assessment_human_oversight_part", "reference": "CCPA ADMT risk assessment for significant-decision uses", "description": "Conduct a risk assessment where ADMT is used for a significant decision concerning a consumer; human oversight is one part of that assessment rather than the whole.", "metrics": [], "status": "not_measured_by_this_tool", "note": "The obligation is to conduct a risk assessment. This tool produces one input to the human-oversight portion of it, and holding that input is not having conducted the assessment. Evidenced by the completed risk assessment itself."}
       ]
     }
   ],
@@ -240,7 +240,7 @@
         "subject_kind": "cohort",
         "subject_id": "appeal_handling",
         "title": "Appeal-handling signal pattern",
-        "summary": "8 of 8 appeals were resolved and tripped 2 of 4 appeal-handling thresholds (resolution_times_fast, rationale_digests_repeat). Median resolution 3.5 minutes, 25% granted, 12% with no rationale recorded. This is a statistical signal about the records supplied, warranting review. It is not evidence that any appeal went unread or unconsidered.",
+        "summary": "8 of 8 appeals were resolved and tripped 2 of 4 appeal-handling thresholds (resolution_times_fast, rationale_digests_repeat). Median resolution 3.5 minutes, 25% granted, 13% with no rationale recorded. This is a statistical signal about the records supplied, warranting review. It is not evidence that any appeal went unread or unconsidered.",
         "metrics": {"n_appeals": 8, "n_resolved": 8, "grant_share": 0.25, "repeated_rationale_share": 0.571429, "absent_rationale_share": 0.125, "signals_met": 2},
         "evidence": {
           "signals": {"resolution_times_fast": true, "rationale_digests_repeat": true, "grant_share_low": false, "rationale_absent_often": false},
@@ -287,7 +287,7 @@
         "subject_kind": "cohort",
         "subject_id": "optout_handling",
         "title": "Opt-out records with no recorded stop",
-        "summary": "5 of 8 opt-out requests in these records carry no stop recorded against them (62%). Where one was recorded, the median elapsed figure is 5 calendar days. This is a count of what the supplied records contain, warranting review. It is not evidence that any request went unhonored, and the elapsed figures are calendar days rather than the business days the obligation is written in.",
+        "summary": "5 of 8 opt-out requests in these records carry no stop recorded against them (63%). Where one was recorded, the median elapsed figure is 5 calendar days. This is a count of what the supplied records contain, warranting review. It is not evidence that any request went unhonored, and the elapsed figures are calendar days rather than the business days the obligation is written in.",
         "metrics": {"n_optouts": 8, "n_stop_recorded": 3, "n_unrecorded": 5, "unrecorded_share": 0.625, "n_elapsed_days": 3},
         "evidence": {
           "elapsed_calendar_days": {"minimum": 2, "median": 5.0, "mean": 5.333333, "maximum": 9},

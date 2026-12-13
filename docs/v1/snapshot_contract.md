@@ -42,6 +42,19 @@ for `audit-sampling`). Those are typed *inside* the owning tool and likewise rou
 verbatim; each method doc (part of the licensed engine documentation, not published here)
 documents the ones it consumes.
 
+### Blocks `oversight report` adds from its optional inputs
+
+`oversight report` writes each optional input it is given into the packet's copy of the envelope,
+after validating it, so `oversight verify` and `oversight simulate` re-derive the packet from that
+copy alone. Each key is written only when its option is given, in this order:
+`assessment_claims` (`--claims`), `appeal_records` (`--appeals`), `optout_records` (`--optouts`),
+`corroboration_records` (`--corroborations`), `delegated_authority` (`--authority`),
+`identity_tokens` (`--identity-tokens`), `external_evidence` (`--external-evidence`) and
+`human_request_records` (`--human-requests`, with the standard's fingerprint when
+`--standard-document` is given; its method doc is part of the licensed engine documentation,
+not published here). You do
+not write these keys yourself.
+
 ### Policy fields this release adds or re-defaults
 
 Each is optional and is written into a tool's echo of its policy only when your block sets it, so
@@ -85,6 +98,11 @@ The same layering applies to every other key of the block -- `two_person_require
 `risk_categories[]`, `ai_assisted`, `high_risk_use`, plus any `extra`. Bands are short ordered
 labels (e.g. value `low < medium < high < strategic`). This record carries **no** timestamps
 and **no** decisions — that is what keeps it reusable across all six tools.
+
+**`value_band` has four values, in order: `low < medium < high < strategic`.** `standard` is
+read as `medium`. `high` and `strategic` are the high-value bands. Any other word is refused, not
+guessed: map it to one of the four before ingest. This rule is for `value_band` only;
+`urgency_band` and `age_band` keep their own words.
 
 ### `DecisionRecord` — one reviewer decision event
 
