@@ -1,0 +1,338 @@
+{
+  "schema_version": "1.0.0",
+  "as_of": "2026-03-31T00:00:00Z",
+  "scenario": "conformance vector: decisions and auto-approvals",
+  "review_items": [
+    {
+      "item_id": "CL-001",
+      "item_type": "claim",
+      "value_band": "medium",
+      "urgency_band": "standard",
+      "risk_categories": [],
+      "ai_assisted": true,
+      "high_risk_use": true
+    },
+    {
+      "item_id": "CL-002",
+      "item_type": "claim",
+      "value_band": "high",
+      "urgency_band": "standard",
+      "risk_categories": [],
+      "ai_assisted": true,
+      "high_risk_use": true
+    },
+    {
+      "item_id": "CL-003",
+      "item_type": "claim",
+      "value_band": "low",
+      "urgency_band": "standard",
+      "risk_categories": [],
+      "ai_assisted": true,
+      "high_risk_use": true
+    },
+    {
+      "item_id": "CL-004",
+      "item_type": "claim",
+      "value_band": "medium",
+      "urgency_band": "standard",
+      "risk_categories": [],
+      "ai_assisted": true,
+      "high_risk_use": true
+    },
+    {
+      "item_id": "CL-005",
+      "item_type": "claim",
+      "value_band": "high",
+      "urgency_band": "standard",
+      "risk_categories": [],
+      "ai_assisted": true,
+      "high_risk_use": true
+    },
+    {
+      "item_id": "CL-006",
+      "item_type": "claim",
+      "value_band": "low",
+      "urgency_band": "standard",
+      "risk_categories": [],
+      "ai_assisted": true,
+      "high_risk_use": true
+    },
+    {
+      "item_id": "AUTO-001",
+      "item_type": "claim",
+      "value_band": "low",
+      "urgency_band": "standard",
+      "risk_categories": [],
+      "ai_assisted": true,
+      "high_risk_use": false
+    },
+    {
+      "item_id": "AUTO-002",
+      "item_type": "claim",
+      "value_band": "low",
+      "urgency_band": "standard",
+      "risk_categories": [],
+      "ai_assisted": true,
+      "high_risk_use": false
+    },
+    {
+      "item_id": "AUTO-003",
+      "item_type": "claim",
+      "value_band": "low",
+      "urgency_band": "standard",
+      "risk_categories": [],
+      "ai_assisted": true,
+      "high_risk_use": false
+    },
+    {
+      "item_id": "AUTO-004",
+      "item_type": "claim",
+      "value_band": "low",
+      "urgency_band": "standard",
+      "risk_categories": [],
+      "ai_assisted": true,
+      "high_risk_use": false
+    },
+    {
+      "item_id": "AUTO-005",
+      "item_type": "claim",
+      "value_band": "low",
+      "urgency_band": "standard",
+      "risk_categories": [],
+      "ai_assisted": true,
+      "high_risk_use": false
+    },
+    {
+      "item_id": "AUTO-006",
+      "item_type": "claim",
+      "value_band": "low",
+      "urgency_band": "standard",
+      "risk_categories": [],
+      "ai_assisted": true,
+      "high_risk_use": false
+    }
+  ],
+  "decision_log": [
+    {
+      "decision_id": "D-001",
+      "item_id": "CL-001",
+      "reviewer_id": "rev_b",
+      "outcome": "approve",
+      "decided_at": "2026-03-03T09:11:00Z",
+      "decision_latency_minutes": 5.0,
+      "edited": false,
+      "override": false,
+      "prior_recommendation": "approve",
+      "verifier_ids": [],
+      "stop_invoked": false
+    },
+    {
+      "decision_id": "D-002",
+      "item_id": "CL-002",
+      "reviewer_id": "rev_c",
+      "outcome": "reject",
+      "decided_at": "2026-03-04T09:12:00Z",
+      "decision_latency_minutes": 6.0,
+      "edited": true,
+      "override": false,
+      "prior_recommendation": "approve",
+      "verifier_ids": [],
+      "stop_invoked": false
+    },
+    {
+      "decision_id": "D-003",
+      "item_id": "CL-003",
+      "reviewer_id": "rev_a",
+      "outcome": "approve",
+      "decided_at": "2026-03-05T09:13:00Z",
+      "decision_latency_minutes": 7.0,
+      "edited": false,
+      "override": false,
+      "prior_recommendation": "approve",
+      "verifier_ids": [],
+      "stop_invoked": false
+    },
+    {
+      "decision_id": "D-004",
+      "item_id": "CL-004",
+      "reviewer_id": "rev_b",
+      "outcome": "escalate",
+      "decided_at": "2026-03-06T09:14:00Z",
+      "decision_latency_minutes": 8.0,
+      "edited": true,
+      "override": true,
+      "prior_recommendation": "approve",
+      "verifier_ids": [],
+      "stop_invoked": false
+    },
+    {
+      "decision_id": "D-005",
+      "item_id": "CL-005",
+      "reviewer_id": "rev_c",
+      "outcome": "approve",
+      "decided_at": "2026-03-07T09:15:00Z",
+      "decision_latency_minutes": 9.0,
+      "edited": false,
+      "override": false,
+      "prior_recommendation": "approve",
+      "verifier_ids": [],
+      "stop_invoked": false
+    },
+    {
+      "decision_id": "D-006",
+      "item_id": "CL-006",
+      "reviewer_id": "rev_a",
+      "outcome": "request_changes",
+      "decided_at": "2026-03-08T09:16:00Z",
+      "decision_latency_minutes": 10.0,
+      "edited": true,
+      "override": false,
+      "prior_recommendation": "approve",
+      "verifier_ids": [],
+      "stop_invoked": false
+    }
+  ],
+  "dispositions": [
+    {
+      "item_id": "AUTO-001",
+      "disposition": "auto_approved",
+      "auto_rule_id": "AR-small",
+      "decided_at": "2026-03-03T08:00:00Z",
+      "downstream_outcome": "none"
+    },
+    {
+      "item_id": "AUTO-002",
+      "disposition": "auto_approved",
+      "auto_rule_id": "AR-small",
+      "decided_at": "2026-03-04T08:00:00Z",
+      "downstream_outcome": "none"
+    },
+    {
+      "item_id": "AUTO-003",
+      "disposition": "auto_approved",
+      "auto_rule_id": "AR-small",
+      "decided_at": "2026-03-05T08:00:00Z",
+      "downstream_outcome": "corrected",
+      "downstream_ts": "2026-03-20T12:00:00Z"
+    },
+    {
+      "item_id": "AUTO-004",
+      "disposition": "auto_approved",
+      "auto_rule_id": "AR-small",
+      "decided_at": "2026-03-06T08:00:00Z",
+      "downstream_outcome": "none"
+    },
+    {
+      "item_id": "AUTO-005",
+      "disposition": "auto_approved",
+      "auto_rule_id": "AR-small",
+      "decided_at": "2026-03-07T08:00:00Z",
+      "downstream_outcome": "none"
+    },
+    {
+      "item_id": "AUTO-006",
+      "disposition": "auto_approved",
+      "auto_rule_id": "AR-small",
+      "decided_at": "2026-03-08T08:00:00Z",
+      "downstream_outcome": "none"
+    }
+  ],
+  "reviewer_roster": [
+    {
+      "reviewer_id": "rev_a",
+      "roles": [
+        "adjuster"
+      ],
+      "team": "claims",
+      "active": true,
+      "competent_for": [
+        "claim"
+      ]
+    },
+    {
+      "reviewer_id": "rev_b",
+      "roles": [
+        "adjuster"
+      ],
+      "team": "claims",
+      "active": true,
+      "competent_for": [
+        "claim"
+      ]
+    },
+    {
+      "reviewer_id": "rev_c",
+      "roles": [
+        "adjuster"
+      ],
+      "team": "claims",
+      "active": true,
+      "competent_for": [
+        "claim"
+      ]
+    }
+  ],
+  "oversight_policy": {
+    "coverage_target": 1.0,
+    "min_decision_latency_minutes": 2,
+    "in_scope": {
+      "ai_assisted": true,
+      "high_risk_use": true
+    }
+  },
+  "auto_approval_rules": [
+    {
+      "rule_id": "AR-small",
+      "description": "Auto-approve low-value claims.",
+      "allows": {
+        "item_types": [
+          "claim"
+        ],
+        "max_value_band": "low",
+        "allowed_risk_categories": []
+      }
+    }
+  ],
+  "bypass_policy": {
+    "ineligible_if": {
+      "value_band_at_or_above": "high",
+      "risk_categories": [
+        "legal"
+      ]
+    }
+  },
+  "sampling_policy": {
+    "confidence": 0.95,
+    "margin_of_error": 0.1,
+    "stratify_by": [
+      "item_type"
+    ],
+    "method": "systematic",
+    "min_sample": 5
+  },
+  "escape_policy": {
+    "escape_outcomes": [
+      "corrected",
+      "escalated",
+      "complaint",
+      "defect"
+    ],
+    "max_escape_rate": 0.1,
+    "min_segment_size": 5
+  },
+  "optout_records": {
+    "schema_version": "1.0",
+    "optouts": [
+      {
+        "optout_id": "OPT-0001",
+        "received_at": "2026-03-10T08:15:00Z",
+        "stop_recorded_at": "2026-03-11T10:40:00Z"
+      },
+      {
+        "optout_id": "OPT-0002",
+        "received_at": "2026-03-18T13:05:00Z",
+        "stop_recorded_at": "2026-03-19T09:20:00Z"
+      }
+    ]
+  }
+}

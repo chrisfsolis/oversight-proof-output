@@ -10,7 +10,7 @@ _As of (input anchor): 2026-05-20T00:00:00Z_
 
 All 20 review items have at least one recorded decision (100%). 14 of 40 decisions changed the AI's output in some way (35%). 0 of 29 auto-approved items later turned out to need a person.
 
-No governance action is recommended by this packet.
+2 decisions were made faster than your policy's minimum review time. Ask the reviewers whether those items were simple, or whether the review step is being skipped.
 
 Not ready: the evidence shows findings that an accountable owner should act on before relying on this packet.
 
@@ -49,7 +49,7 @@ Each row states its value, the evidence status, how completely your data carried
 | *2 of 40 decisions invoked a stop (5%).* |  |  |  |
 | Two-person coverage | 100% | Evidenced | High completeness |
 | *All 20 items that required two reviewers got them (100%).* |  |  |  |
-| Inter-rater reliability | 0.829 | Evidenced | High completeness |
+| Inter-rater reliability | 0.805 | Evidenced | High completeness |
 | *Reviewers who saw the same items agreed on nearly all of them.* |  |  |  |
 | Auto-approval escape rate | 0% | Evidenced | High completeness |
 | *0 of 29 auto-approved items later turned out to need a person.* |  |  |  |
@@ -85,6 +85,8 @@ Every metric in the table above is judged against at least one of these numbers.
 
 ## What needs attention
 
+2 findings above the informational level, listed below.
+
 - **[audit-oversight] Decisions below the minimum plausible review time** (High attention) — **Next step:** 2 decisions were made faster than your policy's minimum review time. Ask the reviewers whether those items were simple, or whether the review step is being skipped.
   - 2/40 decisions (0.050) were faster than min_decision_latency_minutes=2. Implausibly fast decisions are a weak-evidence SIGNAL that review may be nominal, not proof. Affected: DEC-0001, DEC-0008.
   - Judged against: minimum decision time (minutes) 2 (your policy); share of fast decisions 0.5 (this tool's default); partial-evidence floor 0.05 (this tool's default).
@@ -110,7 +112,7 @@ The resolved appeals reach the number this measure needs, so the signals below w
 
 Of the 8 appeals supplied, 8 name a decision this export contains and 0 name one it does not.
 2 of the 8 were granted (25%). A grant rate is not a target and a low one is not a finding: it is the outcome this export recorded.
-Resolution times, in hours -- minimum 1.0, median 3.5, mean 3186.0, maximum 10245.0. The mean sits above the median when a few appeals took far longer than the rest, which is what the two together are for.
+Resolution times, in minutes -- minimum 1, median 3.5, mean 3186, maximum 10245. The mean sits above the median when a few appeals took far longer than the rest, which is what the two together are for.
 
 Each signal, and whether it tripped:
 
@@ -136,7 +138,7 @@ The elapsed figures are CALENDAR DAYS. The obligation behind this measure is wri
 
 The opt-out records reach the number this measure needs, so the unrecorded share below was read against its threshold.
 
-Elapsed CALENDAR DAYS from request to recorded stop — minimum 2, median 5.0, mean 5.333333, maximum 9. A negative figure means the log records a stop before the request it answers.
+Elapsed CALENDAR DAYS from request to recorded stop — minimum 2, median 5, mean 5.333333, maximum 9. A negative figure means the log records a stop before the request it answers.
 
 Thresholds read: at least 5 records, and an unrecorded share of 0.5 or more, before anything is surfaced. No threshold is read over the elapsed figures.
 
@@ -195,9 +197,9 @@ Of 9 obligations: 9 measured by this run.
 | 14_5_two_person | EU AI Act Art. 14(5) | For certain high-risk uses, require confirmation by at least two competent persons. | Evidenced | SCOPED TO ONE ANNEX III CATEGORY, which 'certain high-risk uses' does not say. Article 14(5) applies to the high-risk systems in point 1(a) of Annex III -- remote biometric identification -- and its second subparagraph removes even that where Union or national law treats the requirement as disproportionate for law enforcement, migration, border control or asylum. Outside that category this reading may still be one your own policy asks for, but the Article does not. |
 | art_26_6_deployer_keeps_logs | EU AI Act Art. 26(6) | Keep the logs the system generated, under your control and intact, for as long as the use requires. | Evidenced | THE PACKET SPEAKS TO THE RECORDS, NOT TO HOW LONG THEY ARE KEPT. This row reads that the logs behind this run are held and intact as of the snapshot's anchor. Nothing in the packet speaks to the six-month minimum or to any retention period at all: a run is one moment, and retention is a property of your storage over time. Article 26(6) is the deployer's duty, which is why it is a row of its own rather than a note on Article 12. |
 
-### CCPA ADMT (CCPA ADMT regulations (version unsourced))
+### CCPA ADMT (CCPA ADMT regulations, as the California Privacy Protection Agency publishes them)
 
-> Requirements are stated as docs/ccpa_admt_crosswalk.md states them; references are narrative rather than section citations, because that document carries none. Descriptions are own-words paraphrases. Advisory mapping only, not a compliance determination and not legal advice.
+> Section numbers refer to the regulations text the California Privacy Protection Agency publishes. Four of the five references cite a section: section 7001(e)(1)(A), (B) and (C), and section 7001(e) and (e)(1); the risk-assessment reference carries none. docs/ccpa_admt_crosswalk.md relates each entry to the provision it cites and links that text. Descriptions are own-words paraphrases. Advisory mapping only, not a compliance determination and not legal advice.
 
 Of 5 obligations: 4 measured by this run, 1 outside this tool's reach. The groups after the first are facts about the obligation, the deployment, or this tool's reach -- not shortfalls in this run.
 
@@ -205,22 +207,21 @@ Of 5 obligations: 4 measured by this run, 1 outside this tool's reach. The group
 
 | Obligation | Reference | What it asks (paraphrase) | Evidence | Note |
 | --- | --- | --- | --- | --- |
-| reviewer_can_interpret_output | CCPA ADMT definition § 7001(e)(1)(A): the reviewer knows how to interpret and use the output | Show that reviewers engage with the output rather than passing it through untouched. | Evidenced | THIS AND THE TWO ROWS BELOW CITE THE DEFINITION, NOT AN EXCEPTION. The three requirements they read -- interpret, review, authority -- are the elements of 'human involvement' in the definition of ADMT at section 7001(e)(1), so they decide whether a use is in this Article's scope at all. The appeal exception at section 7221(b)(1) is a different provision with a different consequence, and these rows do not read it. |
+| reviewer_can_interpret_output | CCPA ADMT definition § 7001(e)(1)(A): the reviewer knows how to interpret and use the output | Show that reviewers use the output to make the decision, acting on it rather than passing it through untouched. | Evidenced | THIS AND THE TWO ROWS BELOW CITE THE DEFINITION, NOT AN EXCEPTION. The three requirements they read -- interpret, review, authority -- are the elements of 'human involvement' in the definition of ADMT at section 7001(e)(1), so they decide whether a use is in this Article's scope at all. The appeal exception at section 7221(b)(1) is a different provision with a different consequence, and these rows do not read it. |
 | reviewer_actually_reviews | CCPA ADMT definition § 7001(e)(1)(B): the reviewer reviews and analyzes the output | Show that review happens across the decisions it is claimed for, not selectively. | Evidenced | — |
 | reviewer_authority_to_overturn | CCPA ADMT definition § 7001(e)(1)(C): the reviewer has authority to make or change the decision | Show that reviewers can change or stop a decision, and that they do so in practice. | Evidenced | — |
-| not_substantially_replacing_humans | CCPA ADMT opt-out trigger: the system replaces or substantially replaces human decision-making | Show the combined picture a reviewer-led process leaves: decisions covered, and overturning and intervention occurring rather than structurally absent. | Evidenced | `escape_rate` IS HERE BECAUSE THE DEFINITION TURNS ON THE UNGATED SIDE. Section 7001(e)(1) defines substantially replacing human decisionmaking as using the output to make a decision WITHOUT human involvement, so what was decided with nobody involved bears on this obligation as directly as what was covered. |
+| not_substantially_replacing_humans | CCPA ADMT definition § 7001(e) and (e)(1): technology that replaces or substantially replaces human decisionmaking | Show the combined picture a reviewer-led process leaves: decisions covered, and overturning and intervention occurring rather than structurally absent. | Evidenced | `escape_rate` IS HERE BECAUSE THE DEFINITION TURNS ON THE UNGATED SIDE. Section 7001(e)(1) defines substantially replacing human decisionmaking as using the output to make a decision WITHOUT human involvement, so what was decided with nobody involved bears on this obligation as directly as what was covered. |
 
 #### Outside this tool's reach
 
 | Obligation | Reference | What it asks (paraphrase) | Evidence | Note |
 | --- | --- | --- | --- | --- |
-| risk_assessment_human_oversight_part | CCPA ADMT risk assessment for significant-decision uses | Conduct a risk assessment for uses that make significant decisions, of which human oversight is one part rather than the whole. | Not measured by this tool | The obligation is to conduct a risk assessment. This tool produces one input to the human-oversight portion of it, and holding that input is not having conducted the assessment. Evidenced by the completed risk assessment itself. |
+| risk_assessment_human_oversight_part | CCPA ADMT risk assessment for significant-decision uses | Conduct a risk assessment where ADMT is used for a significant decision concerning a consumer; human oversight is one part of that assessment rather than the whole. | Not measured by this tool | The obligation is to conduct a risk assessment. This tool produces one input to the human-oversight portion of it, and holding that input is not having conducted the assessment. Evidenced by the completed risk assessment itself. |
 
 
 ## Where the full outputs and hashes are
 
-Each audit's full report set is in its folder; the whole packet is hashed into a
-tamper-evident integrity manifest.
+Each audit's full report set is in its folder; the whole packet is hashed into a tamper-evident integrity manifest.
 
 - [`audit-consistency/`](audit-consistency/) — audit-consistency full output
 - [`audit-oversight/`](audit-oversight/) — audit-oversight full output

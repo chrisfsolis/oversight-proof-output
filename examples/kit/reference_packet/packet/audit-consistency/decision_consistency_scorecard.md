@@ -24,7 +24,7 @@ _As of (input anchor): 2026-05-20T00:00:00+00:00_
 | decisions | 40 |
 | reviewers | 4 |
 | reviewers_in_log | 2 |
-| overlapping_items_analyzed | 20 |
+| overlapping_items_analyzed | 19 |
 | similarity_groups_analyzed | 2 |
 | drift_reviewers_analyzed | 2 |
 | rubber_stamp_reviewers_profiled | 2 |

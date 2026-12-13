@@ -1,0 +1,5 @@
+{
+  "args": [],
+  "from": "the public test suite, kitcases.py CASES['deep_manifest']",
+  "verdict": "FAIL"
+}

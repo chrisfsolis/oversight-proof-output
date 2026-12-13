@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Copyright (c) 2026 Oversight Proof LLC. Licensed under the Apache License, Version 2.0. -->
+<!-- {{BUILT_NOTICE}} -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="{{CSP}}">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check an OversightProof evidence kit</title>
+<style>
+  :root { color-scheme: light dark; --pass: #1a7f37; --fail: #cf222e; --muted: #6e7781; }
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.5rem; margin-bottom: 0.25rem; }
+  .note { color: var(--muted); margin: 0.25rem 0; }
+  .controls { display: grid; gap: 0.75rem; margin: 1.25rem 0; }
+  button { font: inherit; padding: 0.5rem 1rem; cursor: pointer; justify-self: start; }
+  #drop { border: 2px dashed var(--muted); border-radius: 6px; padding: 1.5rem; text-align: center; }
+  #drop.over { border-color: var(--pass); }
+  label { display: grid; gap: 0.25rem; }
+  input[type="text"] { font: 14px ui-monospace, monospace; padding: 0.4rem; }
+  .hidden { display: none; }
+  .status { font-weight: 600; font-size: 1.25rem; margin: 1rem 0 0.25rem; }
+  .status.pass { color: var(--pass); }
+  .status.fail, .status.usage { color: var(--fail); }
+  #source { color: var(--muted); font-size: 0.9rem; }
+  pre { white-space: pre-wrap; word-break: break-all; font: 13px/1.45 ui-monospace, monospace; }
+</style>
+</head>
+<body>
+<h1>Check an OversightProof evidence kit</h1>
+<p>This page makes the checks the kit's <code>verify.py</code> makes, in this browser, and prints
+what <code>verify.py</code> would print.</p>
+<p class="note">Nothing is uploaded: the files are read in this browser and are not sent, stored or kept anywhere.</p>
+<p class="note">This page cannot detect links (symbolic links or junctions) and does not read timestamp files; run <code>verify.py</code> to check for links.</p>
+<div class="controls">
+  <button id="pick" type="button">Choose the kit folder</button>
+  <input id="folder" class="hidden" type="file" webkitdirectory multiple>
+  <div id="drop">or drop the kit folder here</div>
+  <label>Root received separately (optional, 64 hexadecimal characters)
+    <input id="root" type="text" autocomplete="off" spellcheck="false">
+  </label>
+</div>
+<div id="status" class="status"></div>
+<div id="source"></div>
+<pre id="report"></pre>
+<script id="verify-core">{{CORE}}</script>
+<script id="verify-page">{{PAGE}}</script>
+</body>
+</html>

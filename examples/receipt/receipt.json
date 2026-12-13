@@ -19,7 +19,7 @@
   "commitment": {
     "algorithm": "hmac-sha256",
     "dossier_root_alg": "sha256",
-    "salted_root_hex": "5fc7325278d70bdeb5cdf7ce89135381628623ea44f1703c95d4c6ecc41abf9c"
+    "salted_root_hex": "0280642de2d44c64ee194d145006349b2403f64f1a7a02e851b41013d41f0cf5"
   },
   "metadata": {
     "as_of": "2026-03-16T00:00:00Z",

@@ -17,6 +17,9 @@ What it checks:
      recorded in provenance.json, and, with --expect-root, the root you supply.
   3. It detects a single changed byte (one file's hash will differ), a deleted file, an added file,
      and an empty packet, and names the offending path.
+  4. It checks the manifest's header -- its format version, date, root and the other fields beside
+     the file list -- against the manifest's header_sha256 (integrity spec 2), and fails a kit in
+     which no file's bytes were compared.
 
 WHAT A PASS MEANS DEPENDS ON WHERE THE ROOT CAME FROM. The manifest and provenance.json travel in
 the same kit as the files they describe, so someone who edits a file can edit them too. Without
@@ -77,6 +80,16 @@ _IO_REPARSE_TAG_MOUNT_POINT = 0xA0000003
 # deliberate: this verifier is standalone by design and must not import the engine.
 _ENVELOPE_NAME = "snapshot_envelope.json"
 _ALLOWED_REDACTED = frozenset({_ENVELOPE_NAME})
+
+# THE MANIFEST'S HEADER (integrity spec 2). header_sha256 is the content hash of every manifest key
+# but the two per-file lists and itself. root_hash keeps its spec-1 formula, so a verifier written
+# before spec 2 still passes an untouched spec-2 kit; this one also checks the header. A spec-1
+# manifest carries neither key and is read under its own rule, with a line saying its header is not
+# covered. A manifest recording a packet format written under spec 2 that carries no fingerprint had
+# it removed, and fails. Keep these in step with report/runner.py in the engine.
+_INTEGRITY_SPEC = "2"
+_FIRST_FORMAT_WITH_HEADER = 11
+_NOT_HEADER = ("files", "records", "header_sha256")
 
 # --- canonical hashing, ported faithfully from the tool's core (stdlib only) -----------------
 _ISO_Z = re.compile(
@@ -160,6 +173,37 @@ def _chain_root(records: list[dict[str, Any]]) -> str:
         c = _content_hash(rec["payload"])
         prev = _link_hash(i, str(rec["record_id"]), c, prev)
     return prev  # the head of the chain (GENESIS for an empty chain)
+
+
+def _header_check(manifest: dict[str, Any]) -> tuple[str, str | None]:
+    """``(header state, problem or None)`` for the manifest's header; never raises."""
+    spec = manifest.get("integrity_spec")
+    stated = manifest.get("header_sha256")
+    if spec is None and stated is None:
+        recorded = manifest.get("format_version")
+        if isinstance(recorded, str) and recorded.isdigit():
+            if int(recorded) >= _FIRST_FORMAT_WITH_HEADER:
+                return "removed", (
+                    f"the manifest records format version {recorded}, which is written with a "
+                    "header fingerprint, and carries none: header_sha256 was removed"
+                )
+        return "not covered", None
+    if spec != _INTEGRITY_SPEC:
+        return "unknown", (
+            f"the manifest names integrity spec {spec!r}; this verifier reads spec 1 and spec "
+            f"{_INTEGRITY_SPEC}"
+        )
+    header = {key: value for key, value in manifest.items() if key not in _NOT_HEADER}
+    try:
+        recomputed = _content_hash(header)
+    except (TypeError, ValueError):
+        recomputed = None
+    if not isinstance(stated, str) or recomputed != stated:
+        return "edited", (
+            "the manifest's header does not match its header_sha256: a header field (the format "
+            "version, the date, the root or another) was changed after the packet was written"
+        )
+    return "covered", None
 
 
 def _sha256_file(path: Path) -> str:
@@ -428,6 +472,9 @@ def _verify_kit(kit_dir: Path, expect_root: str | None, root_source: str) -> dic
     )
     stored = manifest.get("files", [])
     stored_root = manifest.get("root_hash")
+    header, header_problem = _header_check(manifest)
+    if header_problem is not None:
+        problems.append(header_problem)
     if not isinstance(stored, list):
         raise KitRefused("invalid manifest: its files entry must be a list")
     if len(stored) > MAX_FILES:
@@ -475,6 +522,7 @@ def _verify_kit(kit_dir: Path, expect_root: str | None, root_source: str) -> dic
     # Only a file the walk found is opened: the walk entered no link, so none of these leaves the
     # kit, and a name the walk did not find costs no file-system call at all.
     records: list[dict[str, Any]] = []
+    rederived = 0
     for path in sorted(stored_hash):
         want = stored_hash[path]
         if path in found:
@@ -489,6 +537,7 @@ def _verify_kit(kit_dir: Path, expect_root: str | None, root_source: str) -> dic
                 continue
             if got != want:
                 problems.append(f"content changed: {path}")
+            rederived += 1
             records.append({"record_id": path, "payload": {"sha256": got}})
         elif path in redacted:
             records.append({"record_id": path, "payload": {"sha256": want}})
@@ -502,6 +551,14 @@ def _verify_kit(kit_dir: Path, expect_root: str | None, root_source: str) -> dic
         problems.append(
             "the packet holds no files to check: an empty packet carries no evidence, so it cannot "
             "pass"
+        )
+    # NOTHING CHECKED IS A FAIL TOO. A kit whose only listed file is the redactable one, omitted,
+    # rebuilt its root from that file's recorded hash alone and passed with no file's bytes
+    # compared. A redacted file beside files that were compared still passes, as before.
+    elif not rederived:
+        problems.append(
+            "nothing was checked: every file the manifest lists was redacted and is bound only by "
+            "its recorded hash, so no file's bytes were compared"
         )
 
     recomputed_root = _chain_root(records)
@@ -542,6 +599,7 @@ def _verify_kit(kit_dir: Path, expect_root: str | None, root_source: str) -> dic
         "expected_root": expected_root,
         "root_source": root_source,
         "redacted_files": sorted(redacted),
+        "header": header,
         "problems": problems,
     }
     if expect_root is not None:
@@ -666,6 +724,13 @@ def main(argv: list[str]) -> int:
             print(line)
         print(f"  files checked: {result['record_count']}")
         print(f"  root: {result['recomputed_root']}")
+        if result.get("header") == "covered":
+            print("  header: covered (format version, date and root match header_sha256)")
+        else:
+            print(
+                "  header: not covered (an integrity spec 1 manifest: its format version and date "
+                "carry no fingerprint)"
+            )
         if redacted_files:
             print(f"  redacted (bound by recorded hash, not re-derived): {redacted_files}")
         print("This checks the packet's files against that root. It is not a compliance finding.")

@@ -1,0 +1,5 @@
+{
+  "args": [],
+  "from": "the public test suite, kitcases.py CASES['manifest_invalid_utf8']",
+  "verdict": "FAIL"
+}

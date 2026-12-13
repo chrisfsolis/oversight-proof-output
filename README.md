@@ -23,9 +23,10 @@ python3 verify.py examples/kit/reference_packet
 ```
 
 ```
-PASS (internally consistent): every file matches the manifest and the root recorded in this kit (bdb5a2b68fc2ddd3548607cf7c3f5668e431d0974bd530218d1cedfff62b747f). To confirm the packet is the one that was sent, compare this root with one you received separately, or run again with --expect-root.
+PASS (internally consistent): every file matches the manifest and the root recorded in this kit (dd28547379b2e1a608e5de0a22eedbe431fecd21d47bc4a367143e58ccb42c13). To confirm the packet is the one that was sent, compare this root with one you received separately, or run again with --expect-root.
   files checked: 75
-  root: bdb5a2b68fc2ddd3548607cf7c3f5668e431d0974bd530218d1cedfff62b747f
+  root: dd28547379b2e1a608e5de0a22eedbe431fecd21d47bc4a367143e58ccb42c13
+  header: covered (format version, date and root match header_sha256)
 This checks the packet's files against that root. It is not a compliance finding.
 ```
 
@@ -35,13 +36,14 @@ get this result. What closes that gap is a root you received **separately** from
 email, on a ticket, in a contract — passed with `--expect-root`:
 
 ```
-python3 verify.py examples/kit/reference_packet --expect-root bdb5a2b68fc2ddd3548607cf7c3f5668e431d0974bd530218d1cedfff62b747f
+python3 verify.py examples/kit/reference_packet --expect-root dd28547379b2e1a608e5de0a22eedbe431fecd21d47bc4a367143e58ccb42c13
 ```
 
 ```
-PASS: every file matches the manifest, and the root matches the one you supplied (bdb5a2b68fc2ddd3548607cf7c3f5668e431d0974bd530218d1cedfff62b747f).
+PASS: every file matches the manifest, and the root matches the one you supplied (dd28547379b2e1a608e5de0a22eedbe431fecd21d47bc4a367143e58ccb42c13).
   files checked: 75
-  root: bdb5a2b68fc2ddd3548607cf7c3f5668e431d0974bd530218d1cedfff62b747f
+  root: dd28547379b2e1a608e5de0a22eedbe431fecd21d47bc4a367143e58ccb42c13
+  header: covered (format version, date and root match header_sha256)
 This checks the packet's files against that root. It is not a compliance finding.
 ```
 
@@ -64,8 +66,8 @@ python3 verify.py /tmp/tampered
 ```
 FAIL: the evidence packet did not verify.
   - content changed: oversight_report.md
-  - root does not match the manifest (recomputed 762852e2b8646e0ec9600a81671dfdfae38604246de7913fe64fe12ef68527ab, manifest bdb5a2b68fc2ddd3548607cf7c3f5668e431d0974bd530218d1cedfff62b747f)
-  - root does not match provenance.json (recomputed 762852e2b8646e0ec9600a81671dfdfae38604246de7913fe64fe12ef68527ab, expected bdb5a2b68fc2ddd3548607cf7c3f5668e431d0974bd530218d1cedfff62b747f)
+  - root does not match the manifest (recomputed 1cda07d042298b998b0c8ae4e1e715d153f168752f9725284844a4bbb01d437b, manifest dd28547379b2e1a608e5de0a22eedbe431fecd21d47bc4a367143e58ccb42c13)
+  - root does not match provenance.json (recomputed 1cda07d042298b998b0c8ae4e1e715d153f168752f9725284844a4bbb01d437b, expected dd28547379b2e1a608e5de0a22eedbe431fecd21d47bc4a367143e58ccb42c13)
 ```
 
 One byte, in a 22 KB report, inside a 76-file packet. The recomputed root you see will differ from
@@ -83,10 +85,108 @@ Add `--json` for a machine-readable result. It carries `ok`, the roots, the `pro
 `--expect-root`, which is then repeated as `supplied_root`. Every path printed, in either form, is
 relative to the kit folder.
 
+## Check a kit in a browser
+
+`verify.html` is one self-contained page that makes the checks `verify.py` makes and prints what
+`verify.py` would print, with nothing installed. Open it from disk (it works from `file://`) or
+from any static host, choose the kit folder or drop it on the page, and optionally paste a root you
+received separately.
+
+Nothing is uploaded: the files are read in your browser and are not sent, stored or kept anywhere.
+The page's Content-Security-Policy allows no connection at all (`connect-src 'none'`), and it
+loads nothing but its own inline code.
+
+Two checks are `verify.py`'s alone. A browser does not tell a page whether a file is a symbolic
+link or a junction, so the page cannot detect links, and it does not read timestamp files (nor
+does `verify.py`). Run `verify.py` when either matters. In Firefox and Safari the folder is chosen
+with the file picker, which does not report empty folders; drop the folder on the page to include
+them.
+
+## Check a kit in GitHub Actions
+
+`action.yml` is a composite action that runs the `verify.py` beside it over a kit folder. A kit
+that does not verify fails the job. Pin it by full commit SHA, as you would any action:
+
+```yaml
+- id: kit
+  uses: chrisfsolis/oversight-proof-output@<full 40-character commit SHA>  # the release you checked
+  with:
+    kit-path: evidence/q3-kit
+    expect-root: dd28547379b2e1a608e5de0a22eedbe431fecd21d47bc4a367143e58ccb42c13  # optional
+```
+
+Inputs: `kit-path` (required), the kit folder; `expect-root` (optional), a root received
+separately. Outputs: `result`, `PASS` or `FAIL`; `root`, the root `verify.py` recomputed from the
+kit's files.
+
+Every kit in a folder, one job each:
+
+```yaml
+name: check evidence kits
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      kits: ${{ steps.find.outputs.kits }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - id: find
+        # Every folder directly under kits/ that holds a provenance.json is a kit.
+        run: |
+          kits=$(find kits -mindepth 2 -maxdepth 2 -name provenance.json -printf '%h\n' \
+            | sort | jq -R . | jq -cs .)
+          echo "kits=$kits" >> "$GITHUB_OUTPUT"
+  check:
+    needs: list
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        kit: ${{ fromJSON(needs.list.outputs.kits) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - id: kit
+        uses: chrisfsolis/oversight-proof-output@<full 40-character commit SHA>  # the release you checked
+        with:
+          kit-path: ${{ matrix.kit }}
+      - env:
+          KIT: ${{ matrix.kit }}
+          RESULT: ${{ steps.kit.outputs.result }}
+          ROOT: ${{ steps.kit.outputs.root }}
+        run: echo "$KIT: $RESULT ($ROOT)"
+```
+
+A `kits/` folder with no kit in it gives an empty matrix, which GitHub refuses; that job then fails
+rather than passing over nothing.
+
+The action uses one other action, `actions/setup-python`, pinned by commit SHA, to get Python 3.13,
+and nothing else: no package is installed and `verify.py` sends nothing. On a self-hosted runner
+with no internet access, the runner still fetches the two actions from the GitHub instance it is
+registered with, and Python 3.13 must already be in the runner's tool cache, where
+`actions/setup-python` finds it without downloading. `verify.py` itself runs on Python 3.11 to
+3.13; on a runner with only 3.11 or 3.12, run it directly instead of the action:
+`python verify.py <kit folder>`, whose exit code fails the step the same way.
+
 ## What is in this repository
 
 - `verify.py` — the standalone verifier. Standard library only, no installation, no network use.
 - `LICENSE` — the Apache License, Version 2.0, the grant for everything here.
+- `verify.html` — the browser verifier: the same checks and the same output as `verify.py`,
+  in one page that sends nothing. It cannot detect links and does not read timestamp files.
+- `web/verify-core.js` — the page's checks, the readable source of its first script.
+- `web/verify-page.js` — the page's folder reading and display, the source of its second
+  script.
+- `web/verify.template.html` — the page's markup and style; the page is this file with the
+  two scripts inline.
+- `action.yml` — the GitHub Action that runs `verify.py` over a kit and fails the job when
+  it does not verify.
 - `docs/v1/integrity_manifest_spec.md` — how a packet's hash chain and integrity manifest are
   built. This is the document `verify.py` implements; read it to write your own verifier.
 - `docs/v1/receipt_spec.md` — the oversight-receipt format: a portable, signed summary of one
@@ -104,7 +204,12 @@ relative to the kit folder.
 - `examples/kit/reference_packet/` — the sample kit used above. It carries its own copy of
   `verify.py` at its root, so either copy may be used; both are the same file.
 - `tests/` — the test suite, standard library only: `python -m unittest discover -s tests -v`.
-  It checks the sample kit, a one-byte change, and kits built to fool or harm the verifier.
+  It checks the sample kit, a one-byte change, and kits built to fool or harm the verifier,
+  and that the page and `verify.py` give the same result on all of them and on 1,000 seeded
+  changes; those tests also need Node.js, and one opens the page in Chrome, Edge or Chromium.
+- `conformance/` — the conformance kit, for writing your own producer or verifier: it runs a
+  producer and reports which of the format's promises its packets keep, and its vectors give
+  any verifier the verdict it should reach. See `conformance/README.md`.
 - `fuzz/` — a coverage-guided fuzzer for `verify.py` (Atheris, pinned by hash), run weekly.
 - `.github/` — the workflows that run the tests, CodeQL, OpenSSF Scorecard and the fuzzer, and
   the Dependabot configuration.
@@ -122,7 +227,13 @@ file; a file of the same name anywhere else is chained like any other. Chaining 
 one root hash, which the manifest records. `verify.py` recomputes the whole chain from the files on
 disk and compares the root it gets against the one the manifest recorded, the one in
 `provenance.json`, and, with `--expect-root`, the one you supply. A packet with no files to check
-is a FAIL, not a PASS over nothing.
+is a FAIL, not a PASS over nothing, and so is a kit in which every listed file was redacted, so no
+file's bytes were compared.
+
+The manifest's other fields -- the format version, the date and the root itself -- are its header.
+A manifest written at integrity spec 2 records `header_sha256`, a hash over that header, and
+`verify.py` recomputes it: an edited header is a FAIL, and a PASS prints `header: covered`. A
+manifest written before spec 2 has no header hash, and the PASS says its header is not covered.
 
 The construction is specified in
 [docs/v1/integrity_manifest_spec.md](docs/v1/integrity_manifest_spec.md).

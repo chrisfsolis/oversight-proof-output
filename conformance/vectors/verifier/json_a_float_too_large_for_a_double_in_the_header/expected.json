@@ -1,0 +1,5 @@
+{
+  "args": [],
+  "from": "the public test suite, webparity.py JSON_CASES['a float too large for a double, in the header']",
+  "verdict": "FAIL"
+}

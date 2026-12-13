@@ -1,5 +1,5 @@
 {
-  "dossier_root_hex": "bdb5a2b68fc2ddd3548607cf7c3f5668e431d0974bd530218d1cedfff62b747f",
+  "dossier_root_hex": "dd28547379b2e1a608e5de0a22eedbe431fecd21d47bc4a367143e58ccb42c13",
   "note": "LOCAL ONLY, never published. Recompute the commitment as HMAC-SHA256(bytes.fromhex(salt_hex), bytes.fromhex(dossier_root_hex)).",
   "salt_hex": "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6"
 }

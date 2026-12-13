@@ -1,9 +1,15 @@
 # Counterparty attestation exchange (v1)
 
-> **Status: runtime CLI and local app, design-forward, offline.** This document, its JSON Schema, the example
-> envelopes, and `oversight-anchor exchange offer|verify|acknowledge` describe and implement a local
-> file workflow. There is still no hosted delivery, registry, write-back, revocation, or expiry
-> protocol. Wording here is advisory; it makes no certification or compliance claims.
+> **Status in OversightProof 1.0.** The commands that produce and check exchange envelopes are
+> hidden and experimental: they run as `python -m oversight_proof_timestamp exchange`, are not part
+> of OversightProof 1.0, and may change or be removed. The desktop app no longer creates, verifies
+> or acknowledges exchange envelopes. The format below is unchanged.
+
+> **Status: runtime CLI, design-forward, offline.** This document, its JSON Schema, the example
+> envelopes, and `python -m oversight_proof_timestamp exchange offer|verify|acknowledge` describe
+> and implement a local file workflow. There is still no hosted delivery, registry, write-back,
+> revocation, or expiry protocol. Wording here is advisory; it makes no certification or
+> compliance claims.
 
 A **counterparty attestation exchange** lets one party hand an [oversight receipt](receipt_spec.md)
 to another party — an auditor, a customer, a partner, a regulator's reviewer — in a small, portable,
@@ -54,13 +60,13 @@ none of the forbidden material.
 
 ## CLI workflow
 
-The runtime surface is the `oversight-anchor exchange` command group. It runs locally and does not
-make network calls.
+The runtime surface is the `python -m oversight_proof_timestamp exchange` command group. It runs
+locally and does not make network calls.
 
 Create an offer from an existing receipt directory:
 
 ```sh
-oversight-anchor exchange offer <receipt_dir> \
+python -m oversight_proof_timestamp exchange offer <receipt_dir> \
   --sender <opaque-sender> \
   --audience <opaque-audience> \
   --purpose <text> \
@@ -75,21 +81,22 @@ receipt. The sender's `local_witness.json`, salt, raw dossier root, and decision
 Verify an exchange offline, anchor-only:
 
 ```sh
-oversight-anchor exchange verify <exchange_dir>
+python -m oversight_proof_timestamp exchange verify <exchange_dir>
 ```
 
 If the envelope carries a detached recipient acknowledgement, the receiver can also verify the COSE
 signature bytes with a raw Ed25519 public key:
 
 ```sh
-oversight-anchor exchange verify <exchange_dir> --countersigner-key <recipient_pub.raw>
+python -m oversight_proof_timestamp exchange verify <exchange_dir> \
+  --countersigner-key <recipient_pub.raw>
 ```
 
 A receiver may acknowledge exactly the received publishable commitment by writing a new exchange
 directory:
 
 ```sh
-oversight-anchor exchange acknowledge <exchange_dir> \
+python -m oversight_proof_timestamp exchange acknowledge <exchange_dir> \
   --recipient <opaque-recipient> \
   --signed-at <date-time> \
   --signing-key <recipient_seed.raw> \
@@ -102,22 +109,8 @@ stdlib-only and offline.
 
 ## Local app workflow
 
-The local web app exposes the same narrow workflow in the **Counterparty exchange** card:
-
-- **Create exchange envelope** uploads a receipt `.zip` to the local loopback process with explicit
-  `sender`, `audience`, `purpose`, `issued_at`, and `exchange_id` values. The browser does not fill
-  the time or generate an id.
-- **Verify exchange envelope** uploads an exchange `.zip` and optionally a countersigner public key.
-  The server calls the same anchor-only verification helper used by the CLI; it never invokes the
-  witness-based receipt verifier and never treats a countersignature as an anchor.
-- **Acknowledge exchange envelope** uploads an exchange `.zip`, explicit recipient and `signed_at`,
-  and a local private key file. The key is used in memory for that request and is not written to
-  local history, `SecureStore`, temp files, logs, browser responses, or the downloaded bundle.
-- **Download** returns the created or acknowledged exchange bundle through an opaque local token,
-  stored encrypted at rest under the local profile.
-
-The app does not add delivery, registry, revocation, expiry, replay, key management, or write-back.
-It is a local convenience surface over the file workflow.
+The desktop app no longer offers this workflow: its **Counterparty exchange** card was removed.
+Use the command-line workflow above.
 
 ## Flow
 
@@ -126,14 +119,14 @@ The exchange is a four-step flow. Every step is offline; nothing here makes a ne
 ### 1. Offer
 
 The sender builds an envelope from an existing receipt plus the exchange metadata, for example with
-`oversight-anchor exchange offer`, and hands it to the
+`python -m oversight_proof_timestamp exchange offer`, and hands it to the
 audience by any transport (a file, an email attachment, an object store, a portal upload). The
 envelope is self-contained: it carries the receipt and its anchor proofs.
 
 ### 2. Verify (anchor-only)
 
 The receiver verifies the envelope's receipt **anchor-only**, for example with
-`oversight-anchor exchange verify`, with the semantics of
+`python -m oversight_proof_timestamp exchange verify`, with the semantics of
 `anchor_verify`: it checks each anchor proof against the receipt's public salted commitment —
 **existence, time, and immutability** — and recomputes nothing from a witness, because it holds no
 witness. A receipt with more than one independent anchor is not backed by a sole authority; the
@@ -146,13 +139,14 @@ machine that produced it) is deliberately **not** part of the exchange: it stays
 ### 3. Counter-attest (optional)
 
 The receiver may issue its own **COSE Signed Statement**, for example with
-`oversight-anchor exchange acknowledge`, over exactly what it received — the receipt's
-publishable core (`salted_root_hex`, the allowlisted metadata, and the advisory statement) — following
-the shape of `cose.build_signed_statement`: a `COSE_Sign1` (RFC 9052) whose protected header names the
-algorithm (Ed25519 / COSE `EdDSA`) and a content type, and whose CWT claims carry the recipient as the
-issuer (`iss`) and the salted commitment as the subject (`sub`). Recording this in the envelope's
-`counter_signature` block is a durable acknowledgement that the recipient *received and checked* this
-exact commitment at a stated time. It signs only publishable data; it adds no witness and no secret.
+`python -m oversight_proof_timestamp exchange acknowledge`, over exactly what it received — the
+receipt's publishable core (`salted_root_hex`, the allowlisted metadata, and the advisory
+statement) — following the shape of `cose.build_signed_statement`: a `COSE_Sign1` (RFC 9052) whose
+protected header names the algorithm (Ed25519 / COSE `EdDSA`) and a content type, and whose CWT
+claims carry the recipient as the issuer (`iss`) and the salted commitment as the subject (`sub`).
+Recording this in the envelope's `counter_signature` block is a durable acknowledgement that the
+recipient *received and checked* this exact commitment at a stated time. It signs only publishable
+data; it adds no witness and no secret.
 
 ### 4. Record
 
@@ -200,8 +194,8 @@ The runtime exchange surface is intentionally narrow. This batch does **not** de
   endpoint.
 - **No hosted exchange surface.** Any hosted delivery, registry, portal, or shared ledger is out of
   scope; the local, offline records are the whole model here.
-- **No hosted or enterprise exchange surface.** The local app wraps this file workflow, but the
-  enterprise server and hosted attest service remain unchanged.
+- **No hosted or enterprise exchange surface.** The app does not wrap this file workflow, the
+  enterprise server is unchanged, and the hosted attest service is parked and not offered.
 - **No write-back.** The CLI writes local exchange files only. It does not update a system of record
   or notify a counterparty.
 - **No key management.** Optional acknowledgement expects caller-managed local Ed25519 key material;

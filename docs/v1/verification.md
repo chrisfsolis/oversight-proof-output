@@ -39,6 +39,11 @@ It prints one of three headlines:
 Exit 2 means the command could not run the check at all (a missing or unreadable packet, or a
 usage error).
 
+A timestamp beside the packet adds a `timestamp:` line, and a renewed timestamp adds one line per
+link after it, as OversightProof's timestamp documentation describes. A timestamp that fails makes
+the headline `VERIFY FAIL` (exit 1). A timestamp that is present but not checked leaves the headline
+and the exit code as they are, so read its `timestamp:` line.
+
 ```sh
 oversight verify out/report --json          # machine-readable
 oversight verify out/report --no-rederive   # integrity only (skip re-derivation), exit 0 on a pass
@@ -96,7 +101,7 @@ This writes a self-contained folder you can hand to an auditor:
   hash, the expected root hash, the `as_of` anchor, and an explicit offline (no network) statement.
 - `VERIFY.md` : plain-language re-run instructions.
 - `verify.py` : a **standalone, standard-library-only** script. It imports nothing from this project,
-  makes no network calls, and runs on a clean Python 3.11 or newer with zero install. This is the
+  makes no network calls, and runs on a clean Python 3.11 to 3.14 with zero install. This is the
   trust anchor.
 - `LICENSE` : the Apache License, Version 2.0, the grant for `verify.py`.
 
@@ -172,6 +177,48 @@ recorded in `provenance.json`. Integrity stays checkable (the manifest still bin
 its recorded hash, and `verify.py` says so in its PASS line), but reproducibility cannot be
 re-derived without the input. Use this when the source data must not leave the building.
 
+## Check a kit without Python
+
+Two more ways to run the kit's checks are staged for the public verifier repository, beside
+`verify.py`. Both give `verify.py`'s result, and neither adds a check of its own.
+
+**The browser page, `verify.html`.** One self-contained page. The reader opens it (from disk, or
+from any static host), chooses the kit folder or drops it on the page, and may paste a root they
+received separately; the page prints what `verify.py` would print, PASS or FAIL with the same
+reasons in the same words. Nothing is uploaded: the files are read in that browser and are not
+sent, stored or kept anywhere, and the page's Content-Security-Policy allows no connection
+(`connect-src 'none'`). Its checks are a port of `verify.py`'s, and a test runs both over the same
+kits (the reference kit, every named hostile case, 1,000 seeded changes of it, a kit from every
+committed gallery packet, and one kit for each place a browser's JSON reader and Python's differ)
+and requires the same exit code, report and `--json` report, byte for byte.
+
+**The GitHub Action, `action.yml`.** A composite action that runs the `verify.py` beside it over a
+kit folder (`kit-path`, and optionally `expect-root`), sets the outputs `result` and `root`, and
+fails the job when the kit does not verify. Its only other action is `actions/setup-python`, pinned
+by commit SHA; it installs no package and sends nothing.
+
+### Checked by verify.py, not by the page
+
+A browser hands a page file names and bytes, and nothing else about the file system. These checks
+are made by `verify.py` and not by the page; when one matters, run `verify.py`:
+
+- **Links.** A symbolic link or a Windows junction anywhere `verify.py` would read through is a
+  FAIL from `verify.py`. A browser does not say whether a file is a link, so the page cannot detect
+  links; it reads what the link points to as if it were the file.
+- **Anything that is not a folder or a regular file.** `verify.py` refuses a device, a pipe or a
+  socket under `packet/`. The page is never shown one.
+- **A packet folder named with a drive, on Windows.** Whether `C:packet` is inside the kit depends
+  on which drive the kit is on, which a page cannot see. The page refuses such a kit and says why.
+- **Letter case, by the file system rather than the platform.** `verify.py` asks the file system
+  whether `PACKET` and `packet` are one name. The page cannot ask, and uses the usual rule for the
+  platform the browser reports: one name on Windows and macOS, two on Linux.
+- **The wording of a read error.** A file the browser cannot read is a FAIL on both; the page's
+  one-line reason is the browser's, not the operating system's.
+
+Neither reads timestamp files: `verify.py` checks integrity only (see "What it attests, and what it
+does not" below), and so does the page. Where `verify.py`'s output depends on the Python running
+it, the page prints what Python 3.13 prints.
+
 ## Why `verify.py` lives outside the package
 
 The standalone `verify.py` is kept in the repo's top-level `kit/` folder, not inside
@@ -192,8 +239,8 @@ input. The kit's `verify.py` checks integrity only, against the root recorded in
 supply. Neither is a legal or regulatory compliance determination, neither judges whether the
 underlying human review was adequate, and neither makes a claim about the customer. Those remain
 the responsibility of the accountable owner. It is advisory evidence for an accountable human
-owner, not legal advice and not a compliance determination. Cryptographic release signing and
-third-party attestation workflows are out of scope for v1.
+owner, not legal advice and not a compliance determination. Release files are signed separately
+from any packet, and checking a release file is a different procedure from checking a packet.
 
 ## License
 SPDX-License-Identifier: Apache-2.0

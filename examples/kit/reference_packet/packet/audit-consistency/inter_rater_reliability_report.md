@@ -6,21 +6,21 @@
 
 _As of (input anchor): 2026-05-20T00:00:00+00:00_
 
-Headline coefficient: **krippendorff_alpha = 0.828947** (almost_perfect); 20 items with overlap >= 2.
+Headline coefficient: **krippendorff_alpha = 0.805263** (almost_perfect); 19 items with overlap >= 2.
 
 ## Overall coefficients
 | method | value | band | p_observed | p_expected | degenerate |
 | --- | --- | --- | --- | --- | --- |
-| cohen_kappa | 0.826087 | almost_perfect | — | — | no |
-| fleiss_kappa | 0.824561 | almost_perfect | 0.9 | 0.43 | no |
-| gwet_ac1 | 0.876543 | almost_perfect | 0.9 | 0.19 | no |
-| krippendorff_alpha | 0.828947 | almost_perfect | 0.9 | 0.415385 | no |
-| percent_agreement | 0.9 | almost_perfect | 0.9 | — | no |
+| cohen_kappa | 0.802083 | almost_perfect | — | — | no |
+| fleiss_kappa | 0.8 | substantial | 0.894737 | 0.473684 | no |
+| gwet_ac1 | 0.87234 | almost_perfect | 0.894737 | 0.175439 | no |
+| krippendorff_alpha | 0.805263 | almost_perfect | 0.894737 | 0.459459 | no |
+| percent_agreement | 0.894737 | almost_perfect | 0.894737 | — | no |
 
 ## Pairwise Cohen's kappa
 | reviewer_a | reviewer_b | shared_items | kappa | band |
 | --- | --- | --- | --- | --- |
-| r_alex | r_blake | 20 | 0.826087 | almost_perfect |
+| r_alex | r_blake | 19 | 0.802083 | almost_perfect |
 
 ## Findings
 _No findings in this family for the audited snapshot._

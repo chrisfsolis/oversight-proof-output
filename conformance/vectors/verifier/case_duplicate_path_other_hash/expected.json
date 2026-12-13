@@ -1,0 +1,5 @@
+{
+  "args": [],
+  "from": "the public test suite, kitcases.py CASES['duplicate_path_other_hash']",
+  "verdict": "FAIL"
+}

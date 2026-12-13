@@ -10,7 +10,7 @@ ADVISORY EVIDENCE ONLY -- NOT a compliance determination and NOT legal advice. T
 - **Root hash:** `57cc9d142663e8e157939cede2e81c160250ade524408647f1e51667436e59ce`
 - **Genesis:** `fe5644cfa7cc7d9d8a75caa6e104e83ad560ad99ada403ca33756fd45fda094a`
 
-> This hash chain detects modification, reordering, or deletion of evidence records relative to a previously exported root hash. It does NOT prove the underlying review was substantive, and without an external anchor (signature/timestamp) it does not stop a party who controls all inputs from recomputing a fresh, internally consistent chain. External anchoring is planned for V2.
+> This hash chain detects modification, reordering, or deletion of evidence records relative to a previously exported root hash. It does NOT prove the underlying review was substantive, and without an external anchor (signature/timestamp) it does not stop a party who controls all inputs from recomputing a fresh, internally consistent chain. With the optional timestamp extra installed, oversight timestamp asks a timestamp authority you choose to sign an evidence packet's root hash (RFC 3161); the proof is kept beside the packet, and oversight verify checks it against that authority's root certificate.
 
 ## Ordered record hashes
 

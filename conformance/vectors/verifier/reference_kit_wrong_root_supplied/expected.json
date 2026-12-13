@@ -1,0 +1,8 @@
+{
+  "args": [
+    "--expect-root",
+    "0000000000000000000000000000000000000000000000000000000000000000"
+  ],
+  "from": "the base kit, a wrong root supplied",
+  "verdict": "FAIL"
+}

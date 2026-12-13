@@ -1,0 +1,5 @@
+{
+  "args": [],
+  "from": "the public test suite, webparity.py JSON_CASES['a large integer as the manifest root']",
+  "verdict": "FAIL"
+}

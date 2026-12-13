@@ -1,12 +1,12 @@
 {
   "as_of": "2026-05-20T00:00:00+00:00",
   "disclaimer": "Advisory statistical signals, not conclusive proof of motive or fault. Not a performance-management or disciplinary instrument; the accountable governance owner remains the source of truth.",
-  "eligible_item_count": 20,
+  "eligible_item_count": 19,
   "headline": {
     "band": "almost_perfect",
     "method": "krippendorff_alpha",
     "status": "evidenced",
-    "value": 0.828947
+    "value": 0.805263
   },
   "insufficient_overlap": false,
   "min_overlap": 2,
@@ -17,60 +17,60 @@
       "degenerate": false,
       "expected_agreement": null,
       "n_categories": 4,
-      "n_items": 20,
+      "n_items": 19,
       "note": "Mean of defined pairwise Cohen's kappa values.",
       "observed_agreement": null,
-      "value": 0.826087
+      "value": 0.802083
     },
     "fleiss_kappa": {
-      "band": "almost_perfect",
+      "band": "substantial",
       "degenerate": false,
-      "expected_agreement": 0.43,
+      "expected_agreement": 0.473684,
       "n_categories": 4,
-      "n_items": 20,
+      "n_items": 19,
       "note": "",
-      "observed_agreement": 0.9,
-      "value": 0.824561
+      "observed_agreement": 0.894737,
+      "value": 0.8
     },
     "gwet_ac1": {
       "band": "almost_perfect",
       "degenerate": false,
-      "expected_agreement": 0.19,
+      "expected_agreement": 0.175439,
       "n_categories": 4,
-      "n_items": 20,
+      "n_items": 19,
       "note": "",
-      "observed_agreement": 0.9,
-      "value": 0.876543
+      "observed_agreement": 0.894737,
+      "value": 0.87234
     },
     "krippendorff_alpha": {
       "band": "almost_perfect",
       "degenerate": false,
-      "expected_agreement": 0.415385,
+      "expected_agreement": 0.459459,
       "n_categories": 4,
       "n_items": 0,
       "note": "",
-      "observed_agreement": 0.9,
-      "value": 0.828947
+      "observed_agreement": 0.894737,
+      "value": 0.805263
     },
     "percent_agreement": {
       "band": "almost_perfect",
       "degenerate": false,
       "expected_agreement": null,
       "n_categories": 4,
-      "n_items": 20,
+      "n_items": 19,
       "note": "",
-      "observed_agreement": 0.9,
-      "value": 0.9
+      "observed_agreement": 0.894737,
+      "value": 0.894737
     }
   },
   "pairwise": [
     {
       "band": "almost_perfect",
-      "cohen_kappa": 0.826087,
+      "cohen_kappa": 0.802083,
       "note": "",
       "reviewer_a": "r_alex",
       "reviewer_b": "r_blake",
-      "shared_items": 20
+      "shared_items": 19
     }
   ],
   "report": "inter_rater_reliability_report"

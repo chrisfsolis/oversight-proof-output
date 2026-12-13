@@ -1,0 +1,5 @@
+{
+  "args": [],
+  "from": "the public test suite, webparity.py JSON_CASES['nesting one past the limit (33)']",
+  "verdict": "FAIL"
+}

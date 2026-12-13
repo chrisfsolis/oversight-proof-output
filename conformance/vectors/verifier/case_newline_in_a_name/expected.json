@@ -1,0 +1,5 @@
+{
+  "args": [],
+  "from": "the public test suite, kitcases.py CASES['newline_in_a_name']",
+  "verdict": "FAIL"
+}
