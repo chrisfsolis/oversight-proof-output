@@ -8,6 +8,8 @@ agent action log format is planned; today this repository is the verifier and th
 verifier reports whether a packet's files match its manifest and a root hash — the one recorded in
 the kit, or one you received separately; it has no opinion about what the packet says.
 
+To report a problem or propose a change, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
 OversightProof is **advisory**. It does not make legal, regulatory, or compliance determinations,
 and its framework mappings (including EU AI Act Article 14) are orientation only, not legal advice.
 
@@ -89,8 +91,10 @@ relative to the kit folder.
 
 `verify.html` is one self-contained page that makes the checks `verify.py` makes and prints what
 `verify.py` would print, with nothing installed. Open it from disk (it works from `file://`) or
-from any static host, choose the kit folder or drop it on the page, and optionally paste a root you
-received separately.
+from any static host, choose the kit folder or drop it on the page, and optionally paste the
+verification code (root hash) you received separately.
+
+Your browser will ask whether this page may view the folder you choose; some browsers word this as an upload. Allow it: nothing is uploaded. The page reads the files only in this browser tab and sends nothing anywhere. You can check with your browser's network view, or by opening the saved page with your network off.
 
 Nothing is uploaded: the files are read in your browser and are not sent, stored or kept anywhere.
 The page's Content-Security-Policy allows no connection at all (`connect-src 'none'`), and it
@@ -211,10 +215,16 @@ registered with, and Python 3.13 must already be in the runner's tool cache, whe
   producer and reports which of the format's promises its packets keep, and its vectors give
   any verifier the verdict it should reach. See `conformance/README.md`.
 - `fuzz/` — a coverage-guided fuzzer for `verify.py` (Atheris, pinned by hash), run weekly.
-- `.github/` — the workflows that run the tests, CodeQL, OpenSSF Scorecard and the fuzzer, and
-  the Dependabot configuration.
+- `.github/` — the workflows that run the tests, the lint, CodeQL, OpenSSF Scorecard and the
+  fuzzer, and the Dependabot configuration.
 - `.gitattributes` — keeps every file's bytes as committed on every platform, so the sample kit
   verifies on a Windows checkout too.
+- `.nojekyll` — an empty file that tells GitHub Pages to serve every file as it is.
+- `CONTRIBUTING.md` — how to report a problem, how to propose a change, and what a change needs.
+- `CHANGELOG.md` — what changed for someone using the verifier, newest first.
+- `SECURITY.md` — how to report a vulnerability privately.
+- `ruff.toml` — the lint rules for `verify.py`, `tests/` and `conformance/`.
+- `lint/` — the hash-pinned requirements file for ruff, the lint step's one tool.
 
 Every artifact in this repository is synthetic. None of it is customer data.
 

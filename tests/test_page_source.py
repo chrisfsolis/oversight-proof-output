@@ -207,13 +207,17 @@ class Words(unittest.TestCase):
         return page_text(self.html)
 
     def test_the_page_says_what_it_does_not_do(self) -> None:
-        """READS SOURCE. Nothing uploaded; links and timestamps."""
+        """READS SOURCE. Nothing uploaded; links and timestamps; the folder prompt explained."""
         text = self._text()
         for sentence in (
             "Nothing is uploaded: the files are read in this browser and are not sent, stored or "
             "kept anywhere.",
             "This page cannot detect links (symbolic links or junctions) and does not read "
             "timestamp files; run verify.py to check for links.",
+            "Your browser will ask whether this page may view the folder you choose; some "
+            "browsers word this as an upload. Allow it: nothing is uploaded. The page reads the "
+            "files only in this browser tab and sends nothing anywhere. You can check with your "
+            "browser's network view, or by opening the saved page with your network off.",
         ):
             self.assertIn(sentence, text)
 

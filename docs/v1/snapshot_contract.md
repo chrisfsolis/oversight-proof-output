@@ -55,6 +55,11 @@ copy alone. Each key is written only when its option is given, in this order:
 not published here). You do
 not write these keys yourself.
 
+The packet's standing-authority reading (each grant's life, and whether someone's approval was
+current when the agent acted) adds no envelope key: it is read from the `external_evidence` block's
+`content`, the bundle's exact text, so `oversight verify` re-derives it from the same copy. Its
+method page is part of the licensed engine documentation, not published here.
+
 ### Policy fields this release adds or re-defaults
 
 Each is optional and is written into a tool's echo of its policy only when your block sets it, so

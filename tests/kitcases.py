@@ -156,8 +156,8 @@ class Case:
     """One hostile kit. ``build`` edits a fresh copy; ``needs`` is "symlink", "junction" or "".
     ``reason`` is a phrase the verifier's one-line reason must contain; "|" separates phrases
     of which any one will do (Windows and POSIX read some paths differently). Every case must fail
-    closed; DECISIONS.md ("Verifier hardening") records which ones the verifier published before
-    2026-11-14 did not."""
+    closed; the source repository's decision record ("Verifier hardening") records which ones the
+    verifier published before 2026-11-14 did not."""
 
     item: str  # the D1 item it tests: a, b, c, d or e
     build: Callable[[Path], None]

@@ -1,4 +1,5 @@
-# CodeQL static analysis of the Python here, with the security-extended query suite.
+# CodeQL static analysis of the Python and the JavaScript here, one analysis per language, each
+# with its own category, with the security-extended query suite.
 #
 # This workflow IS the CodeQL setup: GitHub's "default setup" must stay off, because GitHub refuses
 # results from an advanced workflow while default setup is enabled. Results go to the repository's
@@ -16,12 +17,18 @@ permissions: read-all
 
 jobs:
   analyze:
-    name: CodeQL (python)
+    name: CodeQL (${{ matrix.language }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
       contents: read
       security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        # javascript-typescript is CodeQL's name for its JavaScript analysis: web/verify-core.js,
+        # web/verify-page.js, the page's inline copies of them, and tests/run_core.js.
+        language: [python, javascript-typescript]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -29,10 +36,10 @@ jobs:
 
       - uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3  # v4.39.6
         with:
-          languages: python
+          languages: ${{ matrix.language }}
           build-mode: none
           queries: security-extended
 
       - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3  # v4.39.6
         with:
-          category: /language:python
+          category: /language:${{ matrix.language }}

@@ -34,11 +34,12 @@
 what <code>verify.py</code> would print.</p>
 <p class="note">Nothing is uploaded: the files are read in this browser and are not sent, stored or kept anywhere.</p>
 <p class="note">This page cannot detect links (symbolic links or junctions) and does not read timestamp files; run <code>verify.py</code> to check for links.</p>
+<p class="note" id="folder-prompt">Your browser will ask whether this page may view the folder you choose; some browsers word this as an upload. Allow it: nothing is uploaded. The page reads the files only in this browser tab and sends nothing anywhere. You can check with your browser's network view, or by opening the saved page with your network off.</p>
 <div class="controls">
   <button id="pick" type="button">Choose the kit folder</button>
   <input id="folder" class="hidden" type="file" webkitdirectory multiple>
   <div id="drop">or drop the kit folder here</div>
-  <label>Root received separately (optional, 64 hexadecimal characters)
+  <label>Verification code (root hash) received separately (optional, 64 hexadecimal characters)
     <input id="root" type="text" autocomplete="off" spellcheck="false">
   </label>
 </div>
