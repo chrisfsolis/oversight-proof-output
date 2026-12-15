@@ -1,0 +1,12 @@
+# The lint rules for verify.py, tests/ and conformance/, as the source repository applies them to
+# these files: the same line length, target Python and rule set. Run with the ruff that
+# lint/requirements.txt pins:
+#   ruff check verify.py tests conformance
+#   ruff format --check verify.py tests conformance
+line-length = 100
+target-version = "py311"
+
+[lint]
+select = ["E", "F", "I", "W", "UP", "B"]
+# UP042 keeps `str, Enum` mixins usable on Python 3.11, as the source repository does.
+ignore = ["UP042"]
